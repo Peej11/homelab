@@ -18,7 +18,7 @@ spec:
     - name: RENOVATE_HOST_RULES
       value: >-
         [{"hostType":"docker","matchHost":"docker.io","username":"$(DOCKERHUB_USERNAME)","password":"$(DOCKERHUB_TOKEN)"},{"hostType":"docker","matchHost":"hub.docker.com","username":"$(DOCKERHUB_USERNAME)","password":"$(DOCKERHUB_TOKEN)"},{"hostType":"docker","matchHost":"ghcr.io","username":"$(GHCR_USERNAME)","password":"$(GHCR_TOKEN)"}]
-  image: ghcr.io/renovatebot/renovate:45.9.1@sha256:059ac44a64afaa8a31e686f444842453412c7176b06367eff0989adfcc1f4496
+  image: ghcr.io/renovatebot/renovate:45.10.0@sha256:5e5b9c453490a750f3f3382489783b54a6be3bca6dc8f58d2c87dec9d57bfc78
   metadata:
     labels:
       app.kubernetes.io/name: renovate-job
