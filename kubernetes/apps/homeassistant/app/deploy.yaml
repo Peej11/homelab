@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: homeassistant
-          image: ghcr.io/home-assistant/home-assistant:2026.12.0@sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6
+          image: ghcr.io/home-assistant/home-assistant:2026.12.1@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
@@ -40,7 +40,7 @@ spec:
             limits:
               memory: 800Mi
         - name: zwave-js-ui
-          image: ghcr.io/zwave-js/zwave-js-ui:11.27.1@sha256:c4c3e29af722a16cfd36fae01df83083fffa47e41c17236fa55ea257d6d3f3ec
+          image: ghcr.io/zwave-js/zwave-js-ui:11.27.3@sha256:22a3375f3b27410588f9f29d07559fc0a35f97ffbef85c93330a80f8d6fa029b
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8091
