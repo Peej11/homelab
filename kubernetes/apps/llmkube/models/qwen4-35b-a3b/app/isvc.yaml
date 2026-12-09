@@ -1,0 +1,35 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b
+  namespace: llmkube
+spec:
+  modelRef: qwen4-35b-a3b
+  revisionHistoryLimit: 3
+  runtime: llamacpp
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1@sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  runtimeClassName: nvidia
+  mode: chat
+  podLabels:
+    llmkube-model: "true"
+  contextSize: 32768
+  parallelSlots: 1
+  flashAttention: true
+  jinja: true
+  cacheTypeK: q8_0
+  cacheTypeV: q8_0
+  moeCPULayers: 16
+  extraArgs:
+    - --alias
+    - qwen4-35b-a3b
+    - --override-tensor
+    - per_layer_token_embd=CPU
+  resources:
+    cpu: "4"
+    gpu: 1
+    hostMemory: 28Gi
+  endpoint:
+    type: ClusterIP
+    port: 8080
+    path: /v1/chat/completions

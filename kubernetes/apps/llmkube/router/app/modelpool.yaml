@@ -34,3 +34,5 @@ spec:
         name: muse-glimmer-30b
     - inferenceServiceRef:
         name: qwen3-5-9b
+    - inferenceServiceRef:
+        name: qwen4-35b-a3b

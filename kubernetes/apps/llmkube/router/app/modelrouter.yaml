@@ -67,6 +67,10 @@ spec:
       tier: local
       inferenceServiceRef:
         name: qwen3-5-9b
+    - name: qwen4-35b-a3b
+      tier: local
+      inferenceServiceRef:
+        name: qwen4-35b-a3b
   endpoint:
     type: ClusterIP
     port: 8080
