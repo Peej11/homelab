@@ -5,7 +5,7 @@ metadata:
   name: gaming
   namespace: vms
 spec:
-  runStrategy: Halted
+  runStrategy: Manual
   template:
     metadata:
       labels:
