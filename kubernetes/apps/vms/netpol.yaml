@@ -1,0 +1,177 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vm-internet
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 224.0.0.0/4
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vm-rdp
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/rdp: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 3389
+        - protocol: UDP
+          port: 3389
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vm-vnc
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/vnc: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 5900
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vm-ssh
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/ssh: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 22
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vm-sunshine
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/sunshine: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 47984
+        - protocol: TCP
+          port: 47989
+        - protocol: TCP
+          port: 47990
+        - protocol: TCP
+          port: 48010
+        - protocol: UDP
+          port: 47998
+          endPort: 48000
+        - protocol: UDP
+          port: 48002
+        - protocol: UDP
+          port: 48010
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-virt-api
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kubevirt
+          podSelector:
+            matchLabels:
+              kubevirt.io: virt-api
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-cdi-upload
+  namespace: vms
+spec:
+  podSelector:
+    matchLabels:
+      cdi.kubevirt.io: cdi-upload-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cdi
+          podSelector:
+            matchLabels:
+              cdi.kubevirt.io: cdi-uploadproxy
+      ports:
+        - protocol: TCP
+          port: 8443

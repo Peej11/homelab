@@ -1,0 +1,105 @@
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: gaming
+  namespace: vms
+spec:
+  runStrategy: Halted
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gaming
+        vms.homelab/rdp: "true"
+        vms.homelab/sunshine: "true"
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: vision
+      terminationGracePeriodSeconds: 180
+      domain:
+        cpu:
+          sockets: 1
+          cores: 4
+          threads: 2
+        memory:
+          guest: 16Gi
+        resources:
+          requests:
+            cpu: "4"
+            memory: 16Gi
+          limits:
+            memory: 16Gi
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: true
+              persistent: true
+        features:
+          acpi: {}
+          apic: {}
+          smm: {}
+          hyperv:
+            relaxed: {}
+            vapic: {}
+            vpindex: {}
+            spinlocks:
+              spinlocks: 8191
+            synic: {}
+            synictimer:
+              direct: {}
+            tlbflush: {}
+            frequencies: {}
+            ipi: {}
+            runtime: {}
+            reset: {}
+        clock:
+          utc: {}
+          timer:
+            hpet:
+              present: false
+            pit:
+              tickPolicy: delay
+            rtc:
+              tickPolicy: catchup
+            hyperv: {}
+        devices:
+          tpm:
+            persistent: true
+          inputs:
+            - name: tablet
+              type: tablet
+              bus: usb
+          disks:
+            - name: rootdisk
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: installer
+              bootOrder: 2
+              cdrom:
+                bus: sata
+            - name: virtio-drivers
+              cdrom:
+                bus: sata
+          interfaces:
+            - name: default
+              model: virtio
+              masquerade: {}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          persistentVolumeClaim:
+            claimName: gaming-root
+        - name: installer
+          dataVolume:
+            name: windows-11-iso
+        - name: virtio-drivers
+          containerDisk:
+            image: quay.io/kubevirt/virtio-container-disk:v1.10.0
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 1.1.1.1
+          - 1.0.0.1

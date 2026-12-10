@@ -41,6 +41,9 @@ spec:
     size: 1Gi
 ```
 
+### [Containerized Data Importer](https://github.com/kubevirt/containerized-data-importer)
+CDI is the KubeVirt companion operator for getting disk images into PersistentVolumeClaims. A `DataVolume` can import from an HTTP URL or registry, clone another PVC, or wait for an upload. Here it is used to receive the Windows installer ISO via `virtctl image-upload` through a port-forward to the upload proxy.
+
 ### [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs)
 This driver allows Kubernetes to access NFS servers on both Linux and Windows nodes, plugin name: `nfs.csi.k8s.io`.
 
@@ -93,6 +96,9 @@ A monthly `CronJob` that backs up the SMB shares to a TrueNAS box that stays pow
 
 ### [K8S Gateway](https://codeberg.org/k8s-gateway/k8s_gateway)
 A CoreDNS plugin that is very similar to k8s_external but supporting all types of Kubernetes external resources - Ingress, Service of type LoadBalancer, HTTPRoutes, TLSRoutes, GRPCRoutes from the Gateway API project.
+
+### [KubeVirt](https://github.com/kubevirt/kubevirt)
+KubeVirt runs virtual machines as Kubernetes workloads: each `VirtualMachine` becomes a `virt-launcher` pod running QEMU/KVM, scheduled, networked, and given storage like any other pod. The operator and its component NetworkPolicies come straight from the upstream release assets; VM workloads (and so `virt-handler`) are pinned to vision, where the RTX 3090 lives.
 
 ### [Linkding](https://github.com/sissbruecker/linkding)
 Linkding is a bookmark manager that you can host yourself. It's designed be to be minimal, fast, and easy to set up using Docker. Backed by a CloudNativePG cluster rather than the bundled SQLite database.
@@ -159,6 +165,9 @@ A controller for managing automated upgrades of Talos Linux and Kubernetes. Targ
 
 ### [Valheim Game Server](https://github.com/community-valheim-tools/valheim-server-docker)
 A Docker Container (with BepInEx and ValheimPlus support). Runs the community-maintained fork of the original `lloesche` image, which is no longer updated. The game ports are UDP, so the server sits outside the Gateway API path that every HTTP application uses.
+
+### [Virtual Machines](https://kubevirt.io/user-guide/)
+The `vms` namespace holds KubeVirt VMs and doubles as a sandbox for untrusted workloads. Every VM gets internet-only egress (all private, CGNAT, link-local, and multicast ranges blocked), public DNS instead of cluster DNS, and no service-account token. Inbound LAN access is opt-in per protocol through template labels (`vms.homelab/rdp`, `vnc`, `ssh`, `sunshine`). VMs can't reach each other, the cluster, or the LAN. The `gaming` VM is Windows 11 with Secure Boot, a persistent TPM, and a raw Ceph RBD system disk, streamed to Moonlight clients via Sunshine. Installer ISOs live in `images` as CDI upload DataVolumes so several VMs can share them.
 
 ### [VolSync](https://github.com/backube/volsync)
 VolSync asynchronously replicates Kubernetes persistent volumes between clusters using either rsync or rclone. It also supports creating backups of persistent volumes via restic.

@@ -1,0 +1,57 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gaming
+  namespace: vms
+  annotations:
+    lbipam.cilium.io/ips: 10.211.50.7
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: gaming
+  ports:
+    - name: rdp-tcp
+      protocol: TCP
+      port: 3389
+      targetPort: 3389
+    - name: rdp-udp
+      protocol: UDP
+      port: 3389
+      targetPort: 3389
+    - name: sunshine-https
+      protocol: TCP
+      port: 47984
+      targetPort: 47984
+    - name: sunshine-http
+      protocol: TCP
+      port: 47989
+      targetPort: 47989
+    - name: sunshine-web
+      protocol: TCP
+      port: 47990
+      targetPort: 47990
+    - name: sunshine-rtsp
+      protocol: TCP
+      port: 48010
+      targetPort: 48010
+    - name: sunshine-video
+      protocol: UDP
+      port: 47998
+      targetPort: 47998
+    - name: sunshine-control
+      protocol: UDP
+      port: 47999
+      targetPort: 47999
+    - name: sunshine-audio
+      protocol: UDP
+      port: 48000
+      targetPort: 48000
+    - name: sunshine-mic
+      protocol: UDP
+      port: 48002
+      targetPort: 48002
+    - name: sunshine-rtsp-udp
+      protocol: UDP
+      port: 48010
+      targetPort: 48010

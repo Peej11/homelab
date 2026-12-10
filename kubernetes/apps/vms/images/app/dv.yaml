@@ -1,0 +1,14 @@
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: windows-11-iso
+  namespace: vms
+spec:
+  source:
+    upload: {}
+  storage:
+    storageClassName: rook-cephbp
+    resources:
+      requests:
+        storage: 10Gi
