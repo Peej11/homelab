@@ -33,7 +33,7 @@ spec:
         firmware:
           bootloader:
             efi:
-              secureBoot: true
+              secureBoot: false
               persistent: true
         features:
           acpi: {}
