@@ -1,0 +1,9 @@
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: vms-interactive
+value: 50000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: Interactive VMs; preempts default-priority and llmkube-normal or lower workloads

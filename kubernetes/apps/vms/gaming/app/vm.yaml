@@ -15,6 +15,7 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: vision
+      priorityClassName: vms-interactive
       terminationGracePeriodSeconds: 180
       domain:
         cpu:
