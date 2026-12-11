@@ -6,6 +6,7 @@ metadata:
   namespace: vms
   annotations:
     lbipam.cilium.io/ips: 10.211.50.7
+    service.cilium.io/forwarding-mode: snat
 spec:
   type: LoadBalancer
   selector:

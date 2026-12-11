@@ -175,3 +175,54 @@ spec:
       ports:
         - protocol: TCP
           port: 8443
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-vm-rdp-lb
+  namespace: vms
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/rdp: "true"
+  ingress:
+    - fromEntities:
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "3389"
+              protocol: TCP
+            - port: "3389"
+              protocol: UDP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-vm-sunshine-lb
+  namespace: vms
+spec:
+  endpointSelector:
+    matchLabels:
+      kubevirt.io: virt-launcher
+      vms.homelab/sunshine: "true"
+  ingress:
+    - fromEntities:
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "47984"
+              protocol: TCP
+            - port: "47989"
+              protocol: TCP
+            - port: "47990"
+              protocol: TCP
+            - port: "48010"
+              protocol: TCP
+            - port: "47998"
+              endPort: 48000
+              protocol: UDP
+            - port: "48002"
+              protocol: UDP
+            - port: "48010"
+              protocol: UDP
