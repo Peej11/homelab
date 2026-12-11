@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gpu-switcher
+  namespace: gpu-switcher
+---
+apiVersion: talos.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: gpu-switcher-talos
+  namespace: gpu-switcher
+spec:
+  roles:
+    - os:operator

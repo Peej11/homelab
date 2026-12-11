@@ -1,0 +1,106 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-switcher
+  namespace: gpu-switcher
+  labels:
+    app.kubernetes.io/name: gpu-switcher
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gpu-switcher
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gpu-switcher
+    spec:
+      serviceAccountName: gpu-switcher
+      nodeSelector:
+        kubernetes.io/hostname: vision
+      hostPID: true
+      priorityClassName: system-cluster-critical
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: switcher
+          image: docker.io/library/python:3.13.11-alpine3.23@sha256:2f607129b1b915a949320bf0c4831a73d1c1b1be663c2b1d8c93aa35a5f44a95
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - -u
+            - /app/switcher.py
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: NODE_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            - name: GPU_ADDR
+              value: "0000:69:00.0"
+            - name: AUDIO_ADDR
+              value: "0000:69:00.1"
+            - name: VM_NAMESPACE
+              value: vms
+            - name: VM_NAME
+              value: gaming
+            - name: VFIO_RESOURCE
+              value: nvidia.com/GA102_GEFORCE_RTX_3090
+            - name: PERSISTENCED_SERVICE
+              value: ext-nvidia-persistenced
+            - name: TALOSCTL
+              value: /opt/talosctl/talosctl
+            - name: TALOSCONFIG
+              value: /var/run/secrets/talos.dev/config
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          securityContext:
+            privileged: true
+            readOnlyRootFilesystem: true
+          livenessProbe:
+            exec:
+              command:
+                - python3
+                - -c
+                - import os,sys,time; sys.exit(time.time() - os.path.getmtime('/tmp/heartbeat') > 180)
+            initialDelaySeconds: 60
+            periodSeconds: 60
+          resources:
+            requests:
+              cpu: 10m
+              memory: 96Mi
+            limits:
+              memory: 96Mi
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: talosctl
+              mountPath: /opt/talosctl
+              readOnly: true
+            - name: talosconfig
+              mountPath: /var/run/secrets/talos.dev
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app
+          configMap:
+            name: gpu-switcher
+        - name: talosctl
+          image:
+            reference: ghcr.io/siderolabs/talosctl:v1.14.8@sha256:b57594815969e7dcd4e3bf59b4da39a23902217fdcc6f0cc1924dac17482883f
+            pullPolicy: IfNotPresent
+        - name: talosconfig
+          secret:
+            secretName: gpu-switcher-talos
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi

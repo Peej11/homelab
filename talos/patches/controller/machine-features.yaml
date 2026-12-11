@@ -4,6 +4,8 @@ machine:
     kubernetesTalosAPIAccess:
       allowedKubernetesNamespaces:
         - tuppr
+        - gpu-switcher
       allowedRoles:
         - os:admin
+        - os:operator
       enabled: true

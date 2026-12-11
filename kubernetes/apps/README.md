@@ -79,6 +79,14 @@ A lightweight, highly customizable dashboard that displays your feeds in a beaut
 ### [Grafana](https://github.com/grafana/grafana)
 Grafana lets you query, visualize, alert on, and explore your metrics, logs, and traces wherever they're stored. This install is a part of the [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) which is helpful for monitoring a K8S cluster. It comes with many helpful default dashboards. The default credentials for this install is `admin`/`prom-operator`.
 
+### [GPU Switcher](./gpu-switcher)
+A small controller that hands a GPU between the host and VM. While the VM's instance is active it removes the NVIDIA device plugin from vision, evicts the GPU workloads (Plex, Handbrake, LLMKube models) so they wait as Pending, stops `nvidia-persistenced` through the Talos API, binds the card to `vfio-pci`, and restarts `virt-handler` so KubeVirt advertises it. When the VM stops it reverses every step. It's a stdlib Python loop in the official Python image with `talosctl` mounted as an image volume, scoped RBAC, and a Talos `os:operator` service account. Annotate vision with `gpu.homelab/switcher=paused` to switch by hand with `scripts/gpu-mode.sh`.
+
+GPU workloads are found dynamically, but new ones have to follow these rules:
+- **Request the GPU as a resource.** Any pod on vision with an `nvidia.com/gpu` limit is evicted, in any namespace. A pod that only uses `runtimeClassName: nvidia` without requesting the resource isn't evicted, so the switcher refuses to unbind and the VM stays Pending (the logs name the process holding the GPU).
+- **Namespaces need a RoleBinding.** The switcher can only delete pods in `media`, `llmkube` and `kubevirt`. A GPU workload in any other namespace makes the switcher log a 403 and retry while the VM stays Pending. Add a `gpu-switcher-delete-pods` RoleBinding for the namespace in `gpu-switcher/app/rbac.yaml`.
+- **Eviction is a plain pod delete.** Jobs in progress (for example a Handbrake encode) are killed, and bare pods without a controller aren't recreated.
+
 ### [Grocy](https://github.com/grocy/grocy)
 Grocy is a web-based self-hosted groceries & household management solution for your home. Uses the LinuxServer [Docker image](https://hub.docker.com/r/linuxserver/grocy).
 

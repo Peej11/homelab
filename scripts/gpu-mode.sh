@@ -6,6 +6,10 @@
 #   scripts/gpu-mode.sh host     vfio-pci -> host (run after the VM has fully stopped)
 #
 # Rebooting vision always returns the GPU to the NVIDIA driver (vfio_pci is loaded without ids).
+#
+# The gpu-switcher controller does this automatically on VM start/stop. Pause it before switching by hand:
+#   kubectl annotate node vision gpu.homelab/switcher=paused --overwrite
+#   kubectl annotate node vision gpu.homelab/switcher-
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -120,6 +124,7 @@ cmd_status() {
   log "Talos service $PERSISTENCED"
   talosctl -n "$NODE_IP" service "$PERSISTENCED" 2>/dev/null | awk '/^STATE|^HEALTH/ {print "  " $0}' || true
   log "Node label gpu.homelab/mode: $(kubectl get node "$NODE" -o jsonpath='{.metadata.labels.gpu\.homelab/mode}')"
+  log "gpu-switcher annotation: $(kubectl get node "$NODE" -o jsonpath='{.metadata.annotations.gpu\.homelab/switcher}')"
   log "Allocatable nvidia.com/gpu=$(gpu_allocatable nvidia.com/gpu) $VFIO_RESOURCE=$(gpu_allocatable "$VFIO_RESOURCE")"
   log "GPU pods on $NODE"
   gpu_pods | sed 's/^/  /'
