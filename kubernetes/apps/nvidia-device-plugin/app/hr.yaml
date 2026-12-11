@@ -24,6 +24,28 @@ spec:
     remediation:
       remediateLastFailure: true
   values:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: feature.node.kubernetes.io/pci-10de.present
+                  operator: In
+                  values:
+                    - "true"
+                - key: gpu.homelab/mode
+                  operator: NotIn
+                  values:
+                    - vm
+            - matchExpressions:
+                - key: nvidia.com/gpu.present
+                  operator: In
+                  values:
+                    - "true"
+                - key: gpu.homelab/mode
+                  operator: NotIn
+                  values:
+                    - vm
     config:
       name: time-slicing-config
       default: any

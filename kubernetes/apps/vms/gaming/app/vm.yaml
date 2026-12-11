@@ -86,6 +86,11 @@ spec:
             - name: default
               model: virtio
               masquerade: {}
+          hostDevices:
+            - name: gpu
+              deviceName: nvidia.com/GA102_GEFORCE_RTX_3090
+            - name: gpu-audio
+              deviceName: nvidia.com/GA102_HD_AUDIO
       networks:
         - name: default
           pod: {}

@@ -8,7 +8,14 @@ spec:
   certificateRotateStrategy: {}
   configuration:
     developerConfiguration:
-      featureGates: []
+      featureGates:
+        - HostDevices
+    permittedHostDevices:
+      pciHostDevices:
+        - pciVendorSelector: 10DE:2204
+          resourceName: nvidia.com/GA102_GEFORCE_RTX_3090
+        - pciVendorSelector: 10DE:1AEF
+          resourceName: nvidia.com/GA102_HD_AUDIO
     vmStateStorageClass: rook-cephfs
   customizeComponents: {}
   imagePullPolicy: IfNotPresent

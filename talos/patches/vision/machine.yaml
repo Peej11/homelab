@@ -6,5 +6,7 @@ machine:
       - name: nvidia_uvm
       - name: nvidia_drm
       - name: nvidia_modeset
+      - name: vfio_pci
+      - name: vfio_iommu_type1
   sysctls:
     net.core.bpf_jit_harden: 1
