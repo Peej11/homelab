@@ -133,6 +133,8 @@ nodes:
       secureboot: true
     talosImageURL: factory.talos.dev/metal-installer-secureboot/aa4564945219f0b369c4ae15711473fc3057985be00b94bffa56786189226870
     controlPlane: false
+    patches:
+      - "@./patches/vision/machine.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "c8:ff:bf:0d:37:27"
