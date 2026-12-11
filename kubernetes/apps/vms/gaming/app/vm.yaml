@@ -75,10 +75,6 @@ spec:
               bootOrder: 1
               disk:
                 bus: virtio
-            - name: installer
-              bootOrder: 2
-              cdrom:
-                bus: sata
             - name: virtio-drivers
               cdrom:
                 bus: sata
@@ -98,9 +94,6 @@ spec:
         - name: rootdisk
           persistentVolumeClaim:
             claimName: gaming-root
-        - name: installer
-          dataVolume:
-            name: windows-11-iso
         - name: virtio-drivers
           containerDisk:
             image: quay.io/kubevirt/virtio-container-disk:v1.10.0

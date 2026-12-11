@@ -5,6 +5,5 @@ resources:
   - ./ns.yaml
   - ./sa.yaml
   - ./netpol.yaml
-  - ./images/ks.yaml
   - ./gaming/ks.yaml
   - ./alert.yaml

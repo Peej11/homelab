@@ -13,8 +13,6 @@ spec:
       namespace: kubevirt
     - name: cdi-instance
       namespace: cdi
-    - name: vms-images
-      namespace: vms
   decryption:
     provider: sops
     secretRef:
