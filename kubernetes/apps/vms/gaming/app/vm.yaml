@@ -20,16 +20,16 @@ spec:
       domain:
         cpu:
           sockets: 1
-          cores: 4
+          cores: 6
           threads: 2
         memory:
-          guest: 16Gi
+          guest: 24Gi
         resources:
           requests:
             cpu: "4"
-            memory: 16Gi
+            memory: 24Gi
           limits:
-            memory: 16Gi
+            memory: 24Gi
         firmware:
           bootloader:
             efi:
