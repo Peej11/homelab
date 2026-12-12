@@ -23,13 +23,13 @@ spec:
           cores: 6
           threads: 2
         memory:
-          guest: 24Gi
+          guest: 32Gi
         resources:
           requests:
             cpu: "4"
-            memory: 24Gi
+            memory: 32Gi
           limits:
-            memory: 24Gi
+            memory: 32Gi
         firmware:
           bootloader:
             efi:

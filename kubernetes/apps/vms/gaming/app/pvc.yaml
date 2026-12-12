@@ -11,4 +11,4 @@ spec:
   storageClassName: rook-cephbp
   resources:
     requests:
-      storage: 500Gi
+      storage: 750Gi
