@@ -66,6 +66,9 @@ spec:
         devices:
           tpm:
             persistent: true
+          sound:
+            name: audio
+            model: ich9
           inputs:
             - name: tablet
               type: tablet
