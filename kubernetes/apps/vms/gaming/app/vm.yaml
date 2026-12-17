@@ -54,7 +54,7 @@ spec:
             runtime: {}
             reset: {}
         clock:
-          utc: {}
+          timezone: America/Chicago
           timer:
             hpet:
               present: false
