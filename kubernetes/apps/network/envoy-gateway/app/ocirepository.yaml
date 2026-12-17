@@ -10,4 +10,5 @@ spec:
     operation: copy
   ref:
     tag: v1.10.1
+    digest: sha256:5f9c690878489c3560d841a73a9d1228ed6616bbb4e40844aee9a853e0fdee9a
   url: oci://mirror.gcr.io/envoyproxy/gateway-helm

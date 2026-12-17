@@ -9,4 +9,5 @@ spec:
   provider: generic
   ref:
     tag: 10.0.81
+    digest: sha256:f6b8ea4ab9454d15232141c47167dfbad81de976563eaf4a611a8360c96741d6
   url: oci://ghcr.io/emberstack/helm-charts/reflector

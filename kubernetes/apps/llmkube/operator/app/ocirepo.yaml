@@ -9,4 +9,5 @@ spec:
   provider: generic
   ref:
     tag: 0.11.3
+    digest: sha256:2f2e53587731966557666fa6b2d2b3a3cae8d6bb8de9c277558e19180fa584ad
   url: oci://ghcr.io/defilantech/charts/llmkube
