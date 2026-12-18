@@ -111,6 +111,9 @@ KubeVirt runs virtual machines as Kubernetes workloads: each `VirtualMachine` be
 ### [Kometa](https://github.com/Kometa-Team/Kometa)
 Kometa (formerly Plex Meta Manager) manages Plex collections, overlays and metadata from YAML definitions, pulling lists and artwork from TMDb, IMDb and other sources.
 
+### [KRR](https://github.com/robusta-dev/krr)
+Kubernetes Resource Recommender queries Prometheus usage history and suggests CPU and memory requests for every container in the cluster. Runs as a weekly `CronJob`: krr writes a JSON report, then a small Python script in the same container picks the 10 largest CPU and memory gaps between current requests and recommendations and posts them to a dedicated Discord channel.
+
 ### [Linkding](https://github.com/sissbruecker/linkding)
 Linkding is a bookmark manager that you can host yourself. It's designed be to be minimal, fast, and easy to set up using Docker. Backed by a CloudNativePG cluster rather than the bundled SQLite database.
 

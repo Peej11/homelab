@@ -1,0 +1,76 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: krr
+  namespace: monitoring
+spec:
+  schedule: "0 2 * * 0"
+  timeZone: "America/Chicago"
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: krr
+        spec:
+          serviceAccountName: krr
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: krr
+              image: docker.io/robustadev/krr:v1.31.3@sha256:d2de97052ea5050b54fa03d4aea015425794f568e72244c90f235fa7dc7b7db8
+              command:
+                - /bin/bash
+                - -c
+                - |
+                  set -euo pipefail
+                  python krr.py simple \
+                    --prometheus-url http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090 \
+                    --formatter json \
+                    --fileoutput /tmp/krr.json \
+                    --max-workers 3 \
+                    || { python /config/report.py --failed; exit 1; }
+                  python /config/report.py /tmp/krr.json
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: DISCORD_WEBHOOK
+                  valueFrom:
+                    secretKeyRef:
+                      name: krr-secret
+                      key: DISCORD_WEBHOOK
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 1Gi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: config
+              configMap:
+                name: krr-report
