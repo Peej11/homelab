@@ -5,6 +5,7 @@ resources:
   - ./ns.yaml
   - ./storage/ks.yaml
   - ./handbrake/ks.yaml
+  - ./kometa/ks.yaml
   - ./plex/ks.yaml
   - ./tautulli/ks.yaml
   - ./alert.yaml

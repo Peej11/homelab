@@ -155,6 +155,9 @@ spec:
                   - podSelector:
                       matchLabels:
                         app.kubernetes.io/name: tautulli
+                  - podSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: kometa
                 ports:
                   - protocol: TCP
                     port: 32400

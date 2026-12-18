@@ -108,6 +108,9 @@ A CoreDNS plugin that is very similar to k8s_external but supporting all types o
 ### [KubeVirt](https://github.com/kubevirt/kubevirt)
 KubeVirt runs virtual machines as Kubernetes workloads: each `VirtualMachine` becomes a `virt-launcher` pod running QEMU/KVM, scheduled, networked, and given storage like any other pod. The operator and its component NetworkPolicies come straight from the upstream release assets; VM workloads (and so `virt-handler`) are pinned to vision, where the RTX 3090 lives.
 
+### [Kometa](https://github.com/Kometa-Team/Kometa)
+Kometa (formerly Plex Meta Manager) manages Plex collections, overlays and metadata from YAML definitions, pulling lists and artwork from TMDb, IMDb and other sources.
+
 ### [Linkding](https://github.com/sissbruecker/linkding)
 Linkding is a bookmark manager that you can host yourself. It's designed be to be minimal, fast, and easy to set up using Docker. Backed by a CloudNativePG cluster rather than the bundled SQLite database.
 

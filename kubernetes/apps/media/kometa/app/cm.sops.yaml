@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kometa-config
+  namespace: media
+data:
+  config.yml: ENC[AES256_GCM,data:HqABo+bwe18ORYpwK0Z1kmMGUL3bkLsKFQz9ciPxgq5T4/2JZYZX4GWALDGYBc8/lIY28e8lbdTc22wNAyp+dotSq5vNsnEq1X/XStNTvzCEmlLx94qb6ufZ0s7oU/ykcXwszJHyJlDmhucT96LxGdUNwAuBg4PZBNpoTJDH7r0uX0SVOQQV1FUvsHeQMRNslR+SffuYXvUCImbzlPEgfpMDnfPByKpnHY4aF0algU5H360+DAsYlxB5Qc82Q+ZSbGTE+rkc7DPsyxYtg36Qk7XHP82oaSGvjHXtDAgoUfscEq7ymrJ4EUjjSO9FdZ5pNktrX0nwfX44Un1ZqCfaM7jurGF8r3wQ7WUfG/+Ekl9v9SOcBHHQxGAv/wVSMtieD6YbXVo+oAhHeKXS2J3envdWE92+ll9bWVjOfekq0RpIQKfX8UsM1boDnhki4D9IznS/hEKuFnYYuvMSbLwNVlYitz+95faKhahrkOypEjgLwBy17SLxl0T8VpRO2ZcZ67pwuzhoRaKw2XPFQZh2JY06RtgprY16wF8ytwpouZjsR4ClmTQZkQjrrPWbffWRlDglIKMTuLmWQeB6QKj+K3m670I2/6lWUuWxU8grrY8oQugKX1oxg9/7aT3X8HDkml3dkvC1F5CZAtXy9eCLDg+FOc7hlbxXpxOS/fGc+ly1I5R5XPJ7kZezdmZhqUcYZ6JOM0e4Vr+MFSYHcHUju1ZyoEDt8jj06ME9l21Q/bZ9e+Nn,iv:hXKviVNTtPmZF808Ioqfz3or7P8IH/ssZSyY5FBltes=,tag:4lI6Cc5epa5GyFr00TU3MQ==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzb0RjZnRmVzNFL1FKblhD
+        QjZUd0dScDYvdG9YbHRFaVUyNWljMWVtam1zCkxpOWY0aXdBeTh2QStQd0hJUmRW
+        Wm0xY0pMRWZ2TTdWaVd6VER3NW0wa28KLS0tIGMrWnd6QkdGODh3b29GSFpXNXZX
+        dE80czBPTzZXRm1tWktCL2xHajl0ajQK1KbKvvJrHz1bh9rV/Ugxt3Y1LysQs+Bg
+        jntiyVfP3wf+4e5xErFrAbUGHACftgyot6Vx8vGGrum+lM4CAbdPhQ==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age15zy2kyfe33wlart8c6e67vlnjls8ktwaf9fkg2plg5nh7xq6kdvq6e6t9v
+  encrypted_regex: ^(data|stringData|binaryData)$
+  lastmodified: "2026-12-18T01:12:55Z"
+  mac: ENC[AES256_GCM,data:3EVABa6bxkV7uH0DkQsG/YWrMXjxKR0mtvHAXTKZxOdIOlkg5IMo0oUVZcE5NxSE0zJU8gJmuDjKB8ttQuF1P2QRs2chbFabH6NnjAknII/ivM+L4ErA2RxCs9TC7caX55HvK14mjS+PO4hDzxT+qfmy2VZ17ZWRtWLLPGIV1m8=,iv:q2AqVNRUvJYojyB7Al9ayLtSO4qi2bhZtc/uQ9myGdo=,tag:me5swzC9PYka/nP76Ak0AA==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
