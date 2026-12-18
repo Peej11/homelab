@@ -32,6 +32,8 @@ spec:
   values:
     alertmanager:
       alertmanagerSpec:
+        alertmanagerConfigMatcherStrategy:
+          type: None
         replicas: 2
         podAntiAffinity: hard
         podAntiAffinityTopologyKey: kubernetes.io/hostname
