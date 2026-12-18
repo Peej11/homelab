@@ -106,6 +106,13 @@ spec:
                   - protocol: TCP
                     port: 32400
               - to:
+                  - podSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: tautulli
+                ports:
+                  - protocol: TCP
+                    port: 8181
+              - to:
                   - ipBlock:
                       cidr: 0.0.0.0/0
                       except:

@@ -121,6 +121,13 @@ spec:
                 ports:
                   - protocol: TCP
                     port: 8181
+              - from:
+                  - podSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: kometa
+                ports:
+                  - protocol: TCP
+                    port: 8181
             egress:
               - to:
                   - namespaceSelector:
