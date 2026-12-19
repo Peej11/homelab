@@ -12,7 +12,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: rook
-      version: 'v1.21.4'
+      version: 'v1.21.5'
   install:
     crds: Create
     remediation:
