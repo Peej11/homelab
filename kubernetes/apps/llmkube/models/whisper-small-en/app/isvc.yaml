@@ -22,7 +22,7 @@ spec:
       --inference-path /v1/audio/transcriptions
       --convert
       --tmp-dir /tmp
-      --threads 4
+      --threads 8
       --no-gpu
   probeOverrides:
     startup:
@@ -65,8 +65,16 @@ spec:
                 operator: In
                 values:
                   - amd64
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - vision
   resources:
-    cpu: "1"
+    cpu: 50m
     memory: 1Gi
   endpoint:
     type: ClusterIP

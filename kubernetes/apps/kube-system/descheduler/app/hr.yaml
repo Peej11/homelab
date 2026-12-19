@@ -67,6 +67,11 @@ spec:
                 - RemovePodsViolatingInterPodAntiAffinity
         - name: llmkube-node-preference
           pluginConfig:
+            - name: DefaultEvictor
+              args:
+                podProtections:
+                  defaultDisabled:
+                    - PodsWithLocalStorage
             - name: RemovePodsViolatingNodeAffinity
               args:
                 nodeAffinityType:
