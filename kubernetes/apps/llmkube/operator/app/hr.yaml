@@ -52,6 +52,11 @@ spec:
         enabled: true
         additionalLabels: {}
         interval: 1m
+        relabelings:
+          - action: drop
+            sourceLabels:
+              - __meta_kubernetes_pod_label_inference_llmkube_dev_runtime
+            regex: generic
       routerPodMonitor:
         enabled: false
       prometheusRule:
