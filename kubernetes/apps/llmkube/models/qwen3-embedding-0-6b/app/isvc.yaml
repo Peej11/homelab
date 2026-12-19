@@ -8,7 +8,7 @@ spec:
   modelRef: qwen3-embedding-0-6b
   revisionHistoryLimit: 3
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b10481@sha256:b2497f8834f5ecb4e38530f6bf2734b8e0be107ff48e4720145911c86930f2ce
+  image: ghcr.io/ggml-org/llama.cpp:server-b10481@sha256:092d1291f2bcf59ff727fa3af855fb9bd4759d6bff860f6fbfd5e3e377e12625
   mode: embedding
   replicas: 1
   podLabels:
@@ -17,8 +17,25 @@ spec:
   extraArgs:
     - --alias
     - qwen3-embedding-0-6b
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - vision
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - groot
   resources:
-    cpu: "1"
+    cpu: 50m
     memory: 2Gi
   endpoint:
     type: ClusterIP
