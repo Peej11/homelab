@@ -11,3 +11,4 @@ data:
     port = "8080"
     toolsets = ["core"]
     stateless = true
+    read_only = true
