@@ -27,6 +27,8 @@ spec:
   extraArgs:
     - --alias
     - gemma-4-26b-a4b-it
+    - --cache-ram
+    - "4096"
   resources:
     cpu: "1"
     memory: 8Gi

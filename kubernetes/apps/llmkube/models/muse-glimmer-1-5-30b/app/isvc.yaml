@@ -30,6 +30,8 @@ spec:
     - "0.95"
     - --top-k
     - "64"
+    - --cache-ram
+    - "4096"
   resources:
     cpu: "1"
     memory: 8Gi
