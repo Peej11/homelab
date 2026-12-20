@@ -1,0 +1,42 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: inkling-2-mini
+  namespace: llmkube
+spec:
+  modelRef: inkling-2-mini
+  revisionHistoryLimit: 3
+  runtime: llamacpp
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13537@sha256:d940224284b7cff401b03b7b66e322ab76afbccfb09107d1a13f8e256ddface3
+  runtimeClassName: nvidia
+  mode: chat
+  podLabels:
+    llmkube-model: "true"
+  contextSize: 32768
+  parallelSlots: 1
+  flashAttention: true
+  jinja: true
+  cacheTypeK: q8_0
+  cacheTypeV: q8_0
+  extraArgs:
+    - --alias
+    - inkling-2-mini
+    - --n-predict
+    - "16384"
+    - --temp
+    - "1.0"
+    - --top-p
+    - "1.0"
+    - --top-k
+    - "0"
+    - --min-p
+    - "0.0"
+  resources:
+    cpu: "1"
+    memory: 8Gi
+    gpu: 1
+  endpoint:
+    type: ClusterIP
+    port: 8080
+    path: /v1/chat/completions

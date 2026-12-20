@@ -1,0 +1,22 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: inkling-2-mini
+  namespace: llmkube
+spec:
+  source: hf://unsloth/Inkling-2-Mini-GGUF
+  files:
+    - Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file
+  fileDestinations:
+    Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file: Inkling-2-Mini-UD-Q4_K_XL.gguf
+  mmproj: mmproj-F16.gguf
+  format: gguf
+  quantization: UD-Q4_K_XL
+  refreshPolicy: IfNotPresent
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      count: 1
+      layers: -1

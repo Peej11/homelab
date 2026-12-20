@@ -33,6 +33,10 @@ spec:
     - inferenceServiceRef:
         name: muse-glimmer-30b
     - inferenceServiceRef:
+        name: muse-glimmer-1-5-30b
+    - inferenceServiceRef:
+        name: inkling-2-mini
+    - inferenceServiceRef:
         name: qwen3-5-9b
     - inferenceServiceRef:
         name: qwen4-35b-a3b

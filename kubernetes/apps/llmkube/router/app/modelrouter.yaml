@@ -63,6 +63,14 @@ spec:
       tier: local
       inferenceServiceRef:
         name: muse-glimmer-30b
+    - name: muse-glimmer-1-5-30b
+      tier: local
+      inferenceServiceRef:
+        name: muse-glimmer-1-5-30b
+    - name: inkling-2-mini
+      tier: local
+      inferenceServiceRef:
+        name: inkling-2-mini
     - name: qwen3-5-9b
       tier: local
       inferenceServiceRef:

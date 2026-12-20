@@ -25,6 +25,16 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: agent-diglett
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: diglett
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: openwebui
           podSelector:
             matchLabels:
