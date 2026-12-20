@@ -8,10 +8,10 @@ metadata:
     app.kubernetes.io/name: github
 spec:
   image: ghcr.io/github/github-mcp-server:v2.4.1@sha256:7eae7f2c66ead4304e5695676cdcb17469fbf3eaa557c1fcb664adb934af7bf6
-  args: [http, --port, "8085"]
-  transport: streamable-http
+  args: [stdio, --read-only]
+  transport: stdio
+  proxyMode: streamable-http
   proxyPort: 8080
-  mcpPort: 8085
   resources:
     requests:
       cpu: "50m"
@@ -32,11 +32,22 @@ spec:
       containers:
         - name: mcp
           env:
-            - name: GITHUB_PERSONAL_ACCESS_TOKEN
+            - name: GITHUB_APP_ID
               valueFrom:
                 secretKeyRef:
                   name: github-mcp
-                  key: GITHUB_PAT
+                  key: GITHUB_APP_ID
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: github-mcp
+                  key: GITHUB_APP_INSTALLATION_ID
+            - name: GITHUB_APP_PRIVATE_KEY_PATH
+              value: /secrets/github-app.pem
+          volumeMounts:
+            - name: github-app-key
+              mountPath: /secrets
+              readOnly: true
           resources:
             requests:
               cpu: 10m
@@ -51,3 +62,11 @@ spec:
                 - ALL
             seccompProfile:
               type: RuntimeDefault
+      volumes:
+        - name: github-app-key
+          secret:
+            secretName: github-mcp
+            defaultMode: 0440
+            items:
+              - key: GITHUB_APP_PRIVATE_KEY
+                path: github-app.pem
