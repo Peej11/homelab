@@ -19,7 +19,7 @@ spec:
   jinja: true
   cacheTypeK: q8_0
   cacheTypeV: q8_0
-  moeCPULayers: 16
+  moeCPULayers: 8
   extraArgs:
     - --alias
     - qwen4-35b-a3b
