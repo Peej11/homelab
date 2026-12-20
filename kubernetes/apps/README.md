@@ -3,6 +3,11 @@
 ### [ADS-B Ultrafeeder](https://github.com/sdr-enthusiasts/docker-adsb-ultrafeeder)
 An ADS-B data collector that bundles [readsb](https://github.com/wiedehopf/readsb), the [tar1090](https://github.com/wiedehopf/tar1090) map interface, [graphs1090](https://github.com/wiedehopf/graphs1090), and an MLAT client into a single container. It can pull aircraft data from an SDR or over the network, display it on a local map with tracks and heatmaps, and forward it to one or more aggregators. This install is map-only: it ingests the Beast stream from the receiver and renders the map, while the receiver keeps feeding the aggregators itself so MLAT stays on the hardware whose clock it depends on.
 
+### [Agents](./agents)
+AI agents, each in its own `agents/<name>` directory and `agent-<name>` namespace. They use the LLMKube router for inference and ToolHive MCP servers for tools.
+
+- **[Diglett](https://github.com/sipeed/picoclaw)**: A troubleshooting agent you talk to over Discord, built on PicoClaw. It has read-only access to the cluster and uses the `kube-ro` and `github` MCP servers. Shell exec, cron, skill installs and web access are disabled. Switch models from chat with `!switch model to <name>`.
+
 ### [Alert Manager](https://github.com/prometheus/alertmanager)
 The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integrations such as email, PagerDuty, OpsGenie, or many other mechanisms thanks to the webhook receiver. It also takes care of silencing and inhibition of alerts. Installed as part of kube-prometheus-stack.
 
