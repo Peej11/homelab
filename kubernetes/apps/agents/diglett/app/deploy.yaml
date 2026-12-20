@@ -81,7 +81,7 @@ spec:
             - name: HOME
               value: /data
             - name: TZ
-              value: America/New_York
+              value: America/Chicago
             - name: PICOCLAW_CHANNELS_DISCORD_TOKEN
               valueFrom:
                 secretKeyRef:
