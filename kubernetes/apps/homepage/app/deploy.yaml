@@ -67,10 +67,10 @@ spec:
               name: logs
           resources:
             requests:
-              cpu: 200m
-              memory: 300Mi
+              cpu: 20m
+              memory: 192Mi
             limits:
-              memory: 300Mi
+              memory: 192Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

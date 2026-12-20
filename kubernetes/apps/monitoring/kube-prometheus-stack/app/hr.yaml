@@ -37,9 +37,28 @@ spec:
         replicas: 2
         podAntiAffinity: hard
         podAntiAffinityTopologyKey: kubernetes.io/hostname
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            memory: 128Mi
     grafana:
       revisionHistoryLimit: 3
       replicas: 1
+      resources:
+        requests:
+          cpu: 400m
+          memory: 1Gi
+        limits:
+          memory: 1Gi
+      sidecar:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 160Mi
+          limits:
+            memory: 160Mi
       service:
         sessionAffinity: ClientIP
       admin:
@@ -275,6 +294,19 @@ spec:
             token: ''
     kube-state-metrics:
       revisionHistoryLimit: 3
+      resources:
+        requests:
+          cpu: 150m
+          memory: 384Mi
+        limits:
+          memory: 384Mi
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          memory: 64Mi
     prometheus:
       prometheusSpec:
         replicas: 2
@@ -286,6 +318,12 @@ spec:
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         retentionSize: 25GiB
+        resources:
+          requests:
+            cpu: 300m
+            memory: 6Gi
+          limits:
+            memory: 6Gi
         storageSpec:
           volumeClaimTemplate:
             spec:
@@ -296,3 +334,16 @@ spec:
                   storage: 30Gi
     prometheusOperator:
       revisionHistoryLimit: 3
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 64Mi
+      prometheusConfigReloader:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 32Mi

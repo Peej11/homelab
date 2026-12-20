@@ -39,6 +39,12 @@ spec:
     postgresql:
       enabled: false
     replicaCount: 2
+    resources:
+      requests:
+        cpu: 100m
+        memory: 320Mi
+      limits:
+        memory: 320Mi
   valuesFrom:
     - kind: Secret
       name: dndwiki-app

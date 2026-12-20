@@ -45,10 +45,10 @@ spec:
     resources:
       limits:
         cpu: 1000m
-        memory: 1Gi
+        memory: 256Mi
       requests:
         cpu: 100m
-        memory: 64Mi
+        memory: 256Mi
   postRenderers:
     - kustomize:
         patches:

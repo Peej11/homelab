@@ -22,6 +22,12 @@ spec:
                 app.kubernetes.io/name: tuppr
             topologyKey: kubernetes.io/hostname
     replicaCount: 2
+    resources:
+      requests:
+        cpu: 10m
+        memory: 160Mi
+      limits:
+        memory: 160Mi
   postRenderers:
     - kustomize:
         patches:

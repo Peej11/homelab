@@ -12,6 +12,12 @@ spec:
     revisionHistoryLimit: 3
     fullnameOverride: *app
     provider: cloudflare
+    resources:
+      requests:
+        cpu: 10m
+        memory: 192Mi
+      limits:
+        memory: 192Mi
     env:
       - name: CF_API_TOKEN
         valueFrom:

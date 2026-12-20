@@ -26,10 +26,10 @@ spec:
       resources:
         requests:
           cpu: 10m
-          memory: 512Mi
+          memory: 192Mi
         limits:
           cpu: ~
-          memory: 2Gi
+          memory: 192Mi
     priorityClasses:
       enabled: true
     modelCache:

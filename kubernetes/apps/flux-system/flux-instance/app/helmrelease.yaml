@@ -41,7 +41,7 @@ spec:
             target:
               kind: Deployment
               name: (kustomize-controller|helm-controller|source-controller)
-          - # Increase the memory limits
+          - # Set resources
             patch: |
               apiVersion: apps/v1
               kind: Deployment
@@ -53,11 +53,71 @@ spec:
                     containers:
                       - name: manager
                         resources:
+                          requests:
+                            memory: 512Mi
                           limits:
-                            memory: 1Gi
+                            memory: 512Mi
             target:
               kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller)
+              name: helm-controller
+          - # Set resources
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: all
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: manager
+                        resources:
+                          requests:
+                            cpu: 500m
+                            memory: 512Mi
+                          limits:
+                            memory: 512Mi
+            target:
+              kind: Deployment
+              name: kustomize-controller
+          - # Set resources
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: all
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: manager
+                        resources:
+                          requests:
+                            memory: 384Mi
+                          limits:
+                            memory: 384Mi
+            target:
+              kind: Deployment
+              name: source-controller
+          - # Set resources
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: all
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: manager
+                        resources:
+                          requests:
+                            memory: 128Mi
+                          limits:
+                            memory: 128Mi
+            target:
+              kind: Deployment
+              name: notification-controller
           - # Enable in-memory kustomize builds
             patch: |
               - op: add

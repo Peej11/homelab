@@ -14,6 +14,12 @@ spec:
         enabled: true
         minAvailable: 1
       replicaCount: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 192Mi
+        limits:
+          memory: 192Mi
     crds:
       enabled: true
     dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
@@ -28,8 +34,20 @@ spec:
       servicemonitor:
         enabled: true
     replicaCount: 2
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 128Mi
     webhook:
       podDisruptionBudget:
         enabled: true
         minAvailable: 1
       replicaCount: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 64Mi

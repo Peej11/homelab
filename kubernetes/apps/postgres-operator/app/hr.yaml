@@ -27,6 +27,12 @@ spec:
       remediateLastFailure: true
   values:
     replicaCount: 2
+    resources:
+      requests:
+        cpu: 20m
+        memory: 192Mi
+      limits:
+        memory: 192Mi
     affinity:
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:

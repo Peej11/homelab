@@ -121,10 +121,10 @@ spec:
                 name: openwebui-config
           resources:
             requests:
-              cpu: 500m
-              memory: 1Gi
+              cpu: 50m
+              memory: 640Mi
             limits:
-              memory: 1Gi
+              memory: 640Mi
           livenessProbe:
             httpGet:
               path: /health

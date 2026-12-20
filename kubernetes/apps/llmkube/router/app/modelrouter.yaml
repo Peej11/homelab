@@ -15,9 +15,9 @@ spec:
     resources:
       requests:
         cpu: 100m
-        memory: 128Mi
+        memory: 64Mi
       limits:
-        memory: 512Mi
+        memory: 64Mi
   backends:
     - name: qwen3-8-27b-medium
       tier: local

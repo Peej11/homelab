@@ -50,11 +50,11 @@ spec:
                   failureThreshold: 30
             resources:
               requests:
-                cpu: 1000m
-                memory: 2Gi
+                cpu: 2000m
+                memory: 5Gi
                 nvidia.com/gpu: "1"
               limits:
-                memory: 4Gi
+                memory: 5Gi
                 nvidia.com/gpu: "1"
             securityContext:
               allowPrivilegeEscalation: false
