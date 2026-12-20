@@ -6,7 +6,7 @@ An ADS-B data collector that bundles [readsb](https://github.com/wiedehopf/reads
 ### [Agents](./agents)
 AI agents, each in its own `agents/<name>` directory and `agent-<name>` namespace. They use the LLMKube router for inference and ToolHive MCP servers for tools.
 
-- **[Diglett](https://github.com/sipeed/picoclaw)**: A troubleshooting agent you talk to over Discord, built on PicoClaw. It has read-only access to the cluster and uses the `kube-ro` and `github` MCP servers. Shell exec, cron, skill installs and web access are disabled. Switch models from chat with `!switch model to <name>`.
+- **[Diglett](https://github.com/sipeed/picoclaw)**: A troubleshooting agent you talk to over Discord, built on PicoClaw. It has read-only access to the cluster and uses the `kube-ro` and `github` MCP servers. It can search the web through SearXNG and schedule recurring prompts with cron. Shell exec, page fetching and skill installs are disabled. Switch models from chat with `!switch model to <name>`.
 
 ### [Alert Manager](https://github.com/prometheus/alertmanager)
 The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integrations such as email, PagerDuty, OpsGenie, or many other mechanisms thanks to the webhook receiver. It also takes care of silencing and inhibition of alerts. Installed as part of kube-prometheus-stack.
@@ -163,6 +163,9 @@ Rook is an open source cloud-native storage orchestrator for Kubernetes, providi
 
 ### [Samba](https://github.com/crazy-max/docker-samba)
 An SMB file server that exports PVCs to the LAN, so the cluster's storage is reachable from desktops without any Kubernetes knowledge. These are the same volumes the Backblaze and TrueNAS backup jobs mount, which is how workstation files end up covered by cluster backups.
+
+### [SearXNG](https://github.com/searxng/searxng)
+A privacy-respecting metasearch engine that queries many search engines and combines the results without tracking. It runs internal-only, with no HTTPRoute, and exists as Diglett's web search backend through its JSON API. Only Diglett's pod can reach it, and the limiter is off because nothing public talks to it.
 
 ### [Snapshot Controller](https://github.com/kubernetes-csi/external-snapshotter)
 The CSI snapshotter is part of Kubernetes implementation of Container Storage Interface (CSI) and implements both the volume snapshot and the volume group snapshot feature.

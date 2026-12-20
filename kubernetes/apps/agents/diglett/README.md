@@ -29,6 +29,8 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 - Commands are plain text messages starting with `!` or `/`, not Discord slash commands. `!` avoids Discord's slash-command picker.
   - `!list models` and `!switch model to <name>` change the model. Every model goes through the router. One that isn't loaded swaps onto the GPU on the first request, which can take a few minutes, so `request_timeout` is 900s.
   - `!clear` resets the conversation history.
+- **Web search** uses the self-hosted SearXNG in the `searxng` namespace. Sogou and DuckDuckGo, which PicoClaw enables or falls back to by default, are turned off explicitly. `web_fetch` is off, so Diglett sees search snippets but doesn't open pages.
+- **Cron**: ask things like "every weekday at 8am, check for failed pods and Flux errors and post a summary". Each job runs as a prompt through the agent and posts back to the channel it was created in. Shell-command jobs are blocked: `exec` is off and `allow_command` is false. A job that fires while another model holds the GPU swaps Muse back in.
 
 ## Smoke test
 
