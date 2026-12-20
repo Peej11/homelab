@@ -317,7 +317,8 @@ spec:
         ruleSelectorNilUsesHelmValues: false
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
-        retentionSize: 25GiB
+        retention: 21d
+        retentionSize: 42GiB
         resources:
           requests:
             cpu: 300m
@@ -331,7 +332,7 @@ spec:
               accessModes: ["ReadWriteOnce"]
               resources:
                 requests:
-                  storage: 30Gi
+                  storage: 50Gi
     prometheusOperator:
       revisionHistoryLimit: 3
       resources:
