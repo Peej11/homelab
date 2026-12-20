@@ -35,6 +35,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: smeargle
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agent-munchlax
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: munchlax
       ports:
         - protocol: TCP
           port: 8080

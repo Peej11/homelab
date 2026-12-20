@@ -22,6 +22,16 @@ spec:
       ports:
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: toolhive
+          podSelector:
+            matchLabels:
+              toolhive-name: mealie-munchlax
+      ports:
+        - protocol: TCP
+          port: 9000
   egress:
     - to:
         - namespaceSelector:

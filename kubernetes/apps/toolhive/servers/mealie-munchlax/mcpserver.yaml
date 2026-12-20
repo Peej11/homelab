@@ -1,0 +1,61 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: mealie-munchlax
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: mealie-munchlax
+spec:
+  image: ghcr.io/timo-reymann/mealie-mcp-server:2.0.0@sha256:c9043880a0bfca8ca2b11184cb38e8724abc185353c79925f42db7b3d2952095
+  transport: stdio
+  proxyMode: streamable-http
+  proxyPort: 8080
+  toolConfigRef:
+    name: mealie-munchlax
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  podTemplateSpec:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+        - name: mcp
+          env:
+            - name: MEALIE_BASE_URL
+              value: http://mealie.mealie.svc.cluster.local:9000
+            - name: MEALIE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mealie-munchlax-mcp
+                  key: MEALIE_API_KEY
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
