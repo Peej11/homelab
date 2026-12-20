@@ -23,7 +23,6 @@ spec:
       annotations:
         reloader.stakater.com/auto: "true"
     spec:
-      serviceAccountName: github
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
