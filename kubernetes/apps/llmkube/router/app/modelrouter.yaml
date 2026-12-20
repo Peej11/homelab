@@ -6,7 +6,7 @@ metadata:
   namespace: llmkube
 spec:
   dataPlane: Proxy
-  defaultRoute: qwen3-8-27b-medium
+  defaultRoute: muse-glimmer-1-5-30b
   defaultRouteStrategy: BackendNameMatch
   proxy:
     replicas: 1

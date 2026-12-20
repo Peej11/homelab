@@ -6,7 +6,7 @@ metadata:
   namespace: llmkube
 spec:
   gpu: 1
-  default: qwen3-8-27b-medium
+  default: muse-glimmer-1-5-30b
   swapPolicy: sticky
   swapBudget: 600s
   members:
