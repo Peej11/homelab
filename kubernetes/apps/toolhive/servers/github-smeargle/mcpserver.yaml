@@ -1,0 +1,73 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: github-smeargle
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: github-smeargle
+spec:
+  image: ghcr.io/github/github-mcp-server:v2.4.1@sha256:7eae7f2c66ead4304e5695676cdcb17469fbf3eaa557c1fcb664adb934af7bf6
+  args:
+    - stdio
+    - --tools=list_pull_requests,search_pull_requests,pull_request_read,get_file_contents,get_commit,list_commits,list_releases,get_latest_release,get_release_by_tag,list_tags,add_issue_comment,update_issue_comment
+  transport: stdio
+  proxyMode: streamable-http
+  proxyPort: 8080
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "256Mi"
+  podTemplateSpec:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: mcp
+          env:
+            - name: GITHUB_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: github-smeargle-mcp
+                  key: GITHUB_APP_ID
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: github-smeargle-mcp
+                  key: GITHUB_APP_INSTALLATION_ID
+            - name: GITHUB_APP_PRIVATE_KEY_PATH
+              value: /secrets/github-app.pem
+          volumeMounts:
+            - name: github-app-key
+              mountPath: /secrets
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: github-app-key
+          secret:
+            secretName: github-smeargle-mcp
+            defaultMode: 0440
+            items:
+              - key: GITHUB_APP_PRIVATE_KEY
+                path: github-app.pem

@@ -19,6 +19,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: diglett
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agent-smeargle
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: smeargle
       ports:
         - protocol: TCP
           port: 8080

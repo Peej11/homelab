@@ -7,6 +7,7 @@ An ADS-B data collector that bundles [readsb](https://github.com/wiedehopf/reads
 AI agents, each in its own `agents/<name>` directory and `agent-<name>` namespace. They use the LLMKube router for inference and ToolHive MCP servers for tools.
 
 - **[Diglett](https://github.com/sipeed/picoclaw)**: A troubleshooting agent you talk to over Discord, built on PicoClaw. It has read-only access to the cluster and uses the `kube-ro`, `github` and `prometheus` MCP servers. It can search the web through SearXNG and schedule recurring prompts with cron. Shell exec, page fetching and skill installs are disabled. Switch models from chat with `!switch model to <name>`.
+- **[Smeargle](https://github.com/sipeed/picoclaw)**: Reviews Renovate pull requests, built on PicoClaw. It reads each PR's diff and release notes, checks whether breaking changes touch this repo, and posts a single verdict comment that it updates in place. It uses its own GitHub MCP server, limited to reading PRs and releases and writing comments, so it can't merge, approve or edit. It has no cluster access.
 
 ### [Alert Manager](https://github.com/prometheus/alertmanager)
 The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of deduplicating, grouping, and routing them to the correct receiver integrations such as email, PagerDuty, OpsGenie, or many other mechanisms thanks to the webhook receiver. It also takes care of silencing and inhibition of alerts. Installed as part of kube-prometheus-stack.
