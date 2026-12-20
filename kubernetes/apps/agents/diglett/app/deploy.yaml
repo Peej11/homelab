@@ -6,6 +6,7 @@ metadata:
   namespace: agent-diglett
   annotations:
     reloader.stakater.com/auto: "true"
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   replicas: 1
   revisionHistoryLimit: 3
