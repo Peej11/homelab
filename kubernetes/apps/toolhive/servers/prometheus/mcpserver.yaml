@@ -1,0 +1,59 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: prometheus
+  namespace: toolhive
+spec:
+  image: ghcr.io/prometheus/prometheus-mcp:v0.19.0-rc.0@sha256:5f482413be181560d454b88458f8e4ce65c0713501ef827d314ec267ebc71d84
+  transport: streamable-http
+  proxyPort: 8080
+  mcpPort: 8080
+  args:
+    - --prometheus.url=http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+    - --mcp.transport=http
+    - --web.listen-address=:8080
+    - --no-docs.auto-update
+    - --mcp.tools=list_alerts
+    - --mcp.tools=list_rules
+    - --mcp.tools=list_targets
+    - --mcp.tools=alertmanagers
+    - --mcp.tools=targets_metadata
+    - --mcp.tools=build_info
+    - --mcp.tools=runtime_info
+    - --mcp.tools=tsdb_stats
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  podTemplateSpec:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+      containers:
+        - name: mcp
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -1,6 +1,6 @@
 # Diglett
 
-PicoClaw agent on Discord, backed by the llmkube router and the ToolHive `kube-ro` and `github` MCP servers.
+PicoClaw agent on Discord, backed by the llmkube router and the ToolHive `kube-ro`, `github` and `prometheus` MCP servers.
 
 ## Discord bot setup
 
@@ -36,3 +36,4 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 
 - "list pods in namespace toolhive" (kube-ro)
 - "list the open pull requests in <repo>" (github; the App must be installed on that repo)
+- "what alerts are firing?" (prometheus)

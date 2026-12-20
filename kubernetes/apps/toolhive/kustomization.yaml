@@ -8,4 +8,5 @@ resources:
   - ./servers/ks.yaml
   - ./servers/kube-ro/ks.yaml
   - ./servers/github/ks.yaml
+  - ./servers/prometheus/ks.yaml
   - ./alert.yaml
