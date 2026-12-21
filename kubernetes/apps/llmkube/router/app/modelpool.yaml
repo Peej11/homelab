@@ -19,24 +19,14 @@ spec:
     - inferenceServiceRef:
         name: qwen3-8-27b-uncensored
     - inferenceServiceRef:
-        name: gpt-oss-20b
-    - inferenceServiceRef:
         name: gemma-4-31b-it
     - inferenceServiceRef:
         name: gemma-4-26b-a4b-it
     - inferenceServiceRef:
-        name: gemma-4-12b-it
-    - inferenceServiceRef:
-        name: gemma-4-e4b-it-vllm
-    - inferenceServiceRef:
-        name: gemma-4-e4b-it-gguf
-    - inferenceServiceRef:
-        name: muse-glimmer-30b
-    - inferenceServiceRef:
         name: muse-glimmer-1-5-30b
     - inferenceServiceRef:
-        name: inkling-2-mini
+        name: muse-glimmer-1-5-30b-uncensored
     - inferenceServiceRef:
-        name: qwen3-5-9b
+        name: inkling-2-mini
     - inferenceServiceRef:
         name: qwen4-35b-a3b

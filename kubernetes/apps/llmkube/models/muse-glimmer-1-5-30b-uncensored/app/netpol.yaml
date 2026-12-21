@@ -2,12 +2,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-muse-glimmer-30b
+  name: allow-muse-glimmer-1-5-30b-uncensored
   namespace: llmkube
 spec:
   podSelector:
     matchLabels:
-      inference.llmkube.dev/service: muse-glimmer-30b
+      inference.llmkube.dev/service: muse-glimmer-1-5-30b-uncensored
   policyTypes:
     - Ingress
     - Egress

@@ -2,16 +2,15 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: Model
 metadata:
-  name: gemma-4-12b-it
+  name: muse-glimmer-1-5-30b-uncensored
   namespace: llmkube
 spec:
-  source: hf://unsloth/gemma-4-12b-it-GGUF
+  source: hf://AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF
   files:
-    - gemma-4-12b-it-UD-Q8_K_XL.gguf
-    - mtp-gemma-4-12b-it.gguf
-  mmproj: mmproj-F16.gguf
+    - Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf
+  mmproj: mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf
   format: gguf
-  quantization: UD-Q8_K_XL
+  quantization: Q4_K_M
   refreshPolicy: IfNotPresent
   hardware:
     accelerator: cuda

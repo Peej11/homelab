@@ -35,10 +35,6 @@ spec:
       tier: local
       inferenceServiceRef:
         name: qwen3-8-27b-uncensored
-    - name: gpt-oss-20b
-      tier: local
-      inferenceServiceRef:
-        name: gpt-oss-20b
     - name: gemma-4-31b-it
       tier: local
       inferenceServiceRef:
@@ -47,34 +43,18 @@ spec:
       tier: local
       inferenceServiceRef:
         name: gemma-4-26b-a4b-it
-    - name: gemma-4-12b-it
-      tier: local
-      inferenceServiceRef:
-        name: gemma-4-12b-it
-    - name: gemma-4-e4b-it-vllm
-      tier: local
-      inferenceServiceRef:
-        name: gemma-4-e4b-it-vllm
-    - name: gemma-4-e4b-it-gguf
-      tier: local
-      inferenceServiceRef:
-        name: gemma-4-e4b-it-gguf
-    - name: muse-glimmer-30b
-      tier: local
-      inferenceServiceRef:
-        name: muse-glimmer-30b
     - name: muse-glimmer-1-5-30b
       tier: local
       inferenceServiceRef:
         name: muse-glimmer-1-5-30b
+    - name: muse-glimmer-1-5-30b-uncensored
+      tier: local
+      inferenceServiceRef:
+        name: muse-glimmer-1-5-30b-uncensored
     - name: inkling-2-mini
       tier: local
       inferenceServiceRef:
         name: inkling-2-mini
-    - name: qwen3-5-9b
-      tier: local
-      inferenceServiceRef:
-        name: qwen3-5-9b
     - name: qwen4-35b-a3b
       tier: local
       inferenceServiceRef:

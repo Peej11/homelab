@@ -2,31 +2,36 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
-  name: gemma-4-e4b-it-gguf
+  name: muse-glimmer-1-5-30b-uncensored
   namespace: llmkube
 spec:
-  modelRef: gemma-4-e4b-it-gguf
+  modelRef: muse-glimmer-1-5-30b-uncensored
   revisionHistoryLimit: 3
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b10481@sha256:b2497f8834f5ecb4e38530f6bf2734b8e0be107ff48e4720145911c86930f2ce
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13537@sha256:d940224284b7cff401b03b7b66e322ab76afbccfb09107d1a13f8e256ddface3
   runtimeClassName: nvidia
   mode: chat
   podLabels:
     llmkube-model: "true"
-  contextSize: 32768
+  contextSize: 65536
   parallelSlots: 1
   flashAttention: true
   jinja: true
   cacheTypeK: q8_0
   cacheTypeV: q8_0
-  speculativeDecoding:
-    type: draft-mtp
-    draftModel: mtp-gemma-4-E4B-it.gguf
-    nDraftMax: 4
-    pMin: 0.75
   extraArgs:
     - --alias
-    - gemma-4-e4b-it-gguf
+    - muse-glimmer-1.5-30b-uncensored
+    - --chat-template-kwargs
+    - '{"reasoning_effort":"high"}'
+    - --temp
+    - "1.0"
+    - --top-p
+    - "0.95"
+    - --top-k
+    - "64"
+    - --cache-ram
+    - "4096"
   resources:
     cpu: "1"
     memory: 8Gi

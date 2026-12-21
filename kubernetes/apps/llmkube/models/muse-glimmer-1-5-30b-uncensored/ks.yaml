@@ -2,7 +2,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app llmkube-gemma-4-e4b-it-gguf
+  name: &app llmkube-muse-glimmer-1-5-30b-uncensored
   namespace: llmkube
   labels:
     app.kubernetes.io/name: *app
@@ -20,7 +20,7 @@ spec:
       app.kubernetes.io/name: *app
       app.kubernetes.io/namespace: *namespace
   interval: 4h
-  path: ./kubernetes/apps/llmkube/models/gemma-4-e4b-it-gguf/app
+  path: ./kubernetes/apps/llmkube/models/muse-glimmer-1-5-30b-uncensored/app
   postBuild:
     substituteFrom:
       - name: cluster-secrets
