@@ -11,6 +11,12 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: kube-ro
+      namespace: toolhive-system
+    - name: github
+      namespace: toolhive-system
+    - name: prometheus
+      namespace: toolhive-system
   decryption:
     provider: sops
     secretRef:

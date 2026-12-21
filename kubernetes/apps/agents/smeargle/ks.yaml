@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: github-smeargle
+      namespace: toolhive-system
   decryption:
     provider: sops
     secretRef:

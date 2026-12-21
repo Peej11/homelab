@@ -21,6 +21,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
       app.kubernetes.io/namespace: *namespace
+  healthChecks:
+    - apiVersion: toolhive.stacklok.dev/v1beta1
+      kind: MCPServer
+      name: github
+      namespace: toolhive
   interval: 4h
   path: ./kubernetes/apps/toolhive/servers/github
   postBuild:
