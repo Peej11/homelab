@@ -24,6 +24,8 @@ spec:
       annotations:
         reloader.stakater.com/auto: "true"
     spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001
