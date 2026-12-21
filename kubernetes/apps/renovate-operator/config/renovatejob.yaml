@@ -29,7 +29,7 @@ spec:
       app.kubernetes.io/name: renovate-job
   parallelism: 5
   provider:
-    endpoint: "https://api.github.com/"
+    endpoint: "https://api.github.com"
     name: "github"
   resources:
     requests:
