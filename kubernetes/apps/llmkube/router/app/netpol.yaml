@@ -41,6 +41,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: munchlax
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agent-machop
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: machop
       ports:
         - protocol: TCP
           port: 8080

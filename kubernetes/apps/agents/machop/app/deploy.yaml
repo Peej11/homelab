@@ -1,0 +1,125 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: machop
+  namespace: agent-machop
+  annotations:
+    reloader.stakater.com/auto: "true"
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: machop
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: machop
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - amd64
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: render-config
+          image: docker.io/sipeed/picoclaw:v0.3.1@sha256:d26d304b266997690e8ab9c1ad8b04ec8862326874c1568bad12bdf22f1dd246
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              mkdir -p /data/.picoclaw/workspace
+              umask 077
+              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/config.json > /data/.picoclaw/config.json
+              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/AGENT.md > /data/.picoclaw/workspace/AGENT.md
+          env:
+            - name: DISCORD_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: machop
+                  key: DISCORD_USER_ID
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: template
+              mountPath: /template
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: picoclaw
+          image: docker.io/sipeed/picoclaw:v0.3.1@sha256:d26d304b266997690e8ab9c1ad8b04ec8862326874c1568bad12bdf22f1dd246
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: HOME
+              value: /data
+            - name: TZ
+              value: America/Chicago
+            - name: PICOCLAW_CHANNELS_DISCORD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: machop
+                  key: DISCORD_TOKEN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            exec:
+              command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18790/health"]
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            exec:
+              command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18790/health"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: machop-data
+        - name: template
+          configMap:
+            name: machop-config
+        - name: tmp
+          emptyDir: {}

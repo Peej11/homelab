@@ -5,6 +5,7 @@ Each agent gets its own subdirectory and its own namespace, `agent-<name>`. Agen
 | Agent | Framework | Purpose |
 |---|---|---|
 | [Diglett](./diglett) | PicoClaw | Cluster and GitHub troubleshooting over Discord |
+| [Machop](./machop) | PicoClaw | Personal trainer: training phase, workout log and body goals |
 | [Munchlax](./munchlax) | PicoClaw | Household meal planning, shopping lists and recipes in Mealie |
 | [Smeargle](./smeargle) | PicoClaw | Reviews Renovate PRs and posts a verdict comment |
 
