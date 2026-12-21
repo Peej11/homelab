@@ -307,6 +307,8 @@ spec:
           memory: 64Mi
         limits:
           memory: 64Mi
+    kubeProxy:
+      enabled: false
     prometheus:
       prometheusSpec:
         replicas: 2

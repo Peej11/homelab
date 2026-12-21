@@ -62,3 +62,11 @@ spec:
                 name: volsync
               spec:
                 revisionHistoryLimit: 3
+          - target:
+              group: monitoring.coreos.com
+              kind: ServiceMonitor
+              name: volsync
+            patch: |
+              - op: add
+                path: /spec/endpoints/0/bearerTokenFile
+                value: /var/run/secrets/kubernetes.io/serviceaccount/token
