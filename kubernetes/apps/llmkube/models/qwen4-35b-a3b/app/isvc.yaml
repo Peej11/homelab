@@ -25,6 +25,8 @@ spec:
     - qwen4-35b-a3b
     - --override-tensor
     - per_layer_token_embd=CPU
+    - --load-mode
+    - none
   resources:
     cpu: "4"
     gpu: 1
