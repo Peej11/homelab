@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder
-              tag: telegraf-build-1006@sha256:5ac085379b218f7b3c22dcd024a36890c74a7ef39c3f87229f37619a464df88b
+              tag: telegraf-build-1007@sha256:531040d2d0c8772dc396e858e4d8b9a8b62660f9923557f813e791027e7f38d9
               pullPolicy: IfNotPresent
             env:
               GRAPHS1090_DARKMODE: "true"
