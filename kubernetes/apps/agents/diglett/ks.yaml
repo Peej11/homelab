@@ -13,7 +13,7 @@ spec:
       namespace: flux-system
     - name: kube-ro
       namespace: toolhive-system
-    - name: github
+    - name: github-ro
       namespace: toolhive-system
     - name: prometheus
       namespace: toolhive-system

@@ -2,7 +2,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app github
+  name: &app github-ro
   namespace: toolhive-system
   labels:
     app.kubernetes.io/name: *app
@@ -24,10 +24,10 @@ spec:
   healthChecks:
     - apiVersion: toolhive.stacklok.dev/v1beta1
       kind: MCPServer
-      name: github
+      name: github-ro
       namespace: toolhive
   interval: 4h
-  path: ./kubernetes/apps/toolhive/servers/github
+  path: ./kubernetes/apps/toolhive/servers/github-ro
   postBuild:
     substituteFrom:
       - name: cluster-secrets

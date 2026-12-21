@@ -108,7 +108,7 @@ spec:
         operator: In
         values:
           - kube-ro
-          - github
+          - github-ro
           - prometheus
           - toolhive-docs
   policyTypes:

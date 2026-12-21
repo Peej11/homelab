@@ -7,7 +7,7 @@ resources:
   - ./operator/ks.yaml
   - ./servers/ks.yaml
   - ./servers/kube-ro/ks.yaml
-  - ./servers/github/ks.yaml
+  - ./servers/github-ro/ks.yaml
   - ./servers/prometheus/ks.yaml
   - ./servers/github-smeargle/ks.yaml
   - ./servers/mealie-munchlax/ks.yaml

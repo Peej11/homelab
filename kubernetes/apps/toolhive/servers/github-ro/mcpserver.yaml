@@ -2,10 +2,10 @@
 apiVersion: toolhive.stacklok.dev/v1beta1
 kind: MCPServer
 metadata:
-  name: github
+  name: github-ro
   namespace: toolhive
   labels:
-    app.kubernetes.io/name: github
+    app.kubernetes.io/name: github-ro
 spec:
   image: ghcr.io/github/github-mcp-server:v2.4.1@sha256:7eae7f2c66ead4304e5695676cdcb17469fbf3eaa557c1fcb664adb934af7bf6
   args: [stdio, --read-only]
@@ -34,12 +34,12 @@ spec:
             - name: GITHUB_APP_ID
               valueFrom:
                 secretKeyRef:
-                  name: github-mcp
+                  name: github-ro-mcp
                   key: GITHUB_APP_ID
             - name: GITHUB_APP_INSTALLATION_ID
               valueFrom:
                 secretKeyRef:
-                  name: github-mcp
+                  name: github-ro-mcp
                   key: GITHUB_APP_INSTALLATION_ID
             - name: GITHUB_APP_PRIVATE_KEY_PATH
               value: /secrets/github-app.pem
@@ -64,7 +64,7 @@ spec:
       volumes:
         - name: github-app-key
           secret:
-            secretName: github-mcp
+            secretName: github-ro-mcp
             defaultMode: 0440
             items:
               - key: GITHUB_APP_PRIVATE_KEY

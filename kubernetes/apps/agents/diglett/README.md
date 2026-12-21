@@ -1,6 +1,6 @@
 # Diglett
 
-PicoClaw agent on Discord, backed by the llmkube router and the ToolHive `kube-ro`, `github` and `prometheus` MCP servers.
+PicoClaw agent on Discord, backed by the llmkube router and the ToolHive `kube-ro`, `github-ro` and `prometheus` MCP servers.
 
 ## Discord bot setup
 
@@ -21,7 +21,7 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 
 ## How config works
 
-`app/cm.sops.yaml` is a template, encrypted with sops. On every pod start an init container fills in `__DISCORD_USER_ID__` from the Secret and writes the result to `/data/.picoclaw/config.json` on the PVC. Diglett holds no GitHub credential: the ToolHive `github` MCP server authenticates as a read-only GitHub App. The placeholders aren't written as `${...}` because Flux postBuild substitution would expand those. The Discord token reaches PicoClaw through `PICOCLAW_CHANNELS_DISCORD_TOKEN`. Reloader restarts the pod when the ConfigMap or Secret changes.
+`app/cm.sops.yaml` is a template, encrypted with sops. On every pod start an init container fills in `__DISCORD_USER_ID__` from the Secret and writes the result to `/data/.picoclaw/config.json` on the PVC. Diglett holds no GitHub credential: the ToolHive `github-ro` MCP server authenticates as a read-only GitHub App. The placeholders aren't written as `${...}` because Flux postBuild substitution would expand those. The Discord token reaches PicoClaw through `PICOCLAW_CHANNELS_DISCORD_TOKEN`. Reloader restarts the pod when the ConfigMap or Secret changes.
 
 ## Usage
 
@@ -35,5 +35,5 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 ## Smoke test
 
 - "list pods in namespace toolhive" (kube-ro)
-- "list the open pull requests in <repo>" (github; the App must be installed on that repo)
+- "list the open pull requests in <repo>" (github-ro; the App must be installed on that repo)
 - "what alerts are firing?" (prometheus)
