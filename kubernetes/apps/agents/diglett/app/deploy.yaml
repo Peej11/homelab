@@ -47,9 +47,10 @@ spec:
             - /bin/sh
             - -ec
             - |
-              mkdir -p /data/.picoclaw
+              mkdir -p /data/.picoclaw/workspace
               umask 077
               sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/config.json > /data/.picoclaw/config.json
+              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/AGENT.md > /data/.picoclaw/workspace/AGENT.md
           env:
             - name: DISCORD_USER_ID
               valueFrom:
