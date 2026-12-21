@@ -36,7 +36,7 @@ spec:
   storageClassName: rook-cephfs-cryo
   resources:
     requests:
-      storage: 500Gi
+      storage: 600Gi
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -62,4 +62,4 @@ spec:
   storageClassName: rook-cephfs
   resources:
     requests:
-      storage: 800Gi
+      storage: 850Gi
