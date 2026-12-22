@@ -8,6 +8,8 @@ metadata:
     app.kubernetes.io/name: grocy-munchlax
 data:
   mcp-grocy.yaml: |
+    server:
+      serialize_structured_to_content: true
     tools:
       inventory_stock_get_all:
         enabled: true
