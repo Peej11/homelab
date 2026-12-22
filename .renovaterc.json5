@@ -10,6 +10,7 @@
     ':semanticCommits',
   ],
   commitBody: 'Co-authored-by: Peej11 <2296277+Peej11@users.noreply.github.com>',
+  draftPR: true,
   dependencyDashboard: {
     enabled: true,
     title: 'Renovate Dashboard :robot:',

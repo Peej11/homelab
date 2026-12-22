@@ -1,0 +1,61 @@
+---
+name: "Smeargle Verdict"
+
+on:
+  issue_comment:
+    types:
+      - created
+      - edited
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verdict:
+    name: Smeargle Verdict
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'peej-smeargle[bot]' &&
+      startsWith(github.event.comment.body, '<!-- smeargle-review -->')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Set draft state from verdict
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+
+          read -r branch author state draft < <(gh pr view "$PR" \
+            --json headRefName,author,state,isDraft \
+            --jq '[.headRefName, .author.login, .state, .isDraft] | @tsv')
+
+          if [[ "$state" != "OPEN" || "$branch" != renovate/* ]]; then
+            echo "PR #$PR is $state on $branch; not a Renovate PR to manage"
+            exit 0
+          fi
+
+          verdict=$(grep -m1 -o 'Smeargle review: [^ ]*' <<< "$BODY" || true)
+          echo "PR #$PR by $author, draft=$draft, verdict line: ${verdict:-none}"
+
+          if grep -q 'Smeargle review: ✅' <<< "$BODY"; then
+            if [[ "$draft" == "true" ]]; then
+              gh pr ready "$PR"
+              echo "Marked #$PR ready for review"
+            fi
+          elif grep -Eq 'Smeargle review: (⚠|⛔)' <<< "$BODY"; then
+            if [[ "$draft" == "false" ]]; then
+              gh pr ready "$PR" --undo
+              echo "Moved #$PR back to draft"
+            fi
+          else
+            echo "No recognised verdict; leaving #$PR as is"
+          fi
