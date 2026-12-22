@@ -26,6 +26,7 @@ spec:
               SERVER_PORT: "3100"
               DATA_DIR: /app/data
               DATA_RETENTION_DAYS: "90"
+              NODE_OPTIONS: --no-network-family-autoselection --dns-result-order=ipv4first
             envFrom:
               - secretRef:
                   name: quantum-org-server
@@ -57,10 +58,13 @@ spec:
     defaultPodOptions:
       labels:
         home.arpa/monitored: "true"
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      dnsPolicy: None
       dnsConfig:
-        options:
-          - name: ndots
-            value: "1"
+        nameservers:
+          - 1.1.1.1
+          - 1.0.0.1
       nodeSelector:
         kubernetes.io/arch: amd64
       securityContext:
@@ -122,10 +126,9 @@ spec:
                       - port: "3100"
                         protocol: TCP
             egress:
-              - toEndpoints:
-                  - matchLabels:
-                      io.kubernetes.pod.namespace: kube-system
-                      app.kubernetes.io/name: coredns
+              - toCIDR:
+                  - 1.1.1.1/32
+                  - 1.0.0.1/32
                 toPorts:
                   - ports:
                       - port: "53"
@@ -134,7 +137,10 @@ spec:
                         protocol: TCP
                     rules:
                       dns:
-                        - matchPattern: "*"
+                        - matchName: discord.com
+                        - matchPattern: "*.discord.com"
+                        - matchName: discord.gg
+                        - matchPattern: "*.discord.gg"
               - toFQDNs:
                   - matchName: discord.com
                   - matchPattern: "*.discord.com"
