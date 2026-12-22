@@ -35,6 +35,8 @@ spec:
           env:
             - name: LISTEN_ADDR
               value: ":8080"
+            - name: WORN_TIMEZONE
+              value: America/Chicago
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
