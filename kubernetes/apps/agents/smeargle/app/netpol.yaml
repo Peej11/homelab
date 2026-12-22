@@ -45,6 +45,16 @@ spec:
     - to:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: toolhive
+          podSelector:
+            matchLabels:
+              toolhive-name: kube-ro
+      ports:
+        - protocol: TCP
+          port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: searxng
           podSelector:
             matchLabels:

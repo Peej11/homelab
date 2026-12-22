@@ -1,11 +1,11 @@
 # Smeargle
 
-PicoClaw agent that reviews Renovate PRs and posts a verdict comment on each one. It runs on the llmkube router and its own ToolHive `github-smeargle` MCP server. Its review instructions are in `AGENT.md`, inside `app/cm.sops.yaml`.
+PicoClaw agent that reviews Renovate PRs and posts a verdict comment on each one. It runs on the llmkube router, its own ToolHive `github-smeargle` MCP server and the shared read-only `kube-ro` server. Its review instructions are in `AGENT.md`, inside `app/cm.sops.yaml`.
 
 ## Permissions
 
 - **GitHub:** its own GitHub App, separate from Diglett's read-only one. The `github-smeargle` MCP server only exposes these tools: `list_pull_requests`, `search_pull_requests`, `pull_request_read`, `get_file_contents`, `get_commit`, `list_commits`, `list_releases`, `get_latest_release`, `get_release_by_tag`, `list_tags`, `add_issue_comment`, `update_issue_comment`. Only Smeargle can reach that server.
-- **Cluster:** none. **Web:** SearXNG search only, with `web_fetch` off.
+- **Cluster:** read-only through the shared `kube-ro` MCP server (no Secrets, no pod logs), allowed by its own NetworkPolicy so Smeargle can't reach the other read-only servers. **Web:** SearXNG search only, with `web_fetch` off.
 
 ## GitHub App setup
 

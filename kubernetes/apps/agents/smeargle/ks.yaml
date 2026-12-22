@@ -13,6 +13,8 @@ spec:
       namespace: flux-system
     - name: github-smeargle
       namespace: toolhive-system
+    - name: kube-ro
+      namespace: toolhive-system
   decryption:
     provider: sops
     secretRef:
