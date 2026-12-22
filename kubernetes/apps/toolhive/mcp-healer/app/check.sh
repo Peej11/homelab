@@ -8,7 +8,7 @@ ACCEPT='Accept: application/json, text/event-stream'
 CT='Content-Type: application/json'
 
 body() {
-  sed -n 's/^data: //p; /^{/p' "$1"
+  sed -n 's/^data: //; /^{/p' "$1"
 }
 
 has() {
