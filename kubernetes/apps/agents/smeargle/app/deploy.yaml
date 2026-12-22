@@ -50,7 +50,7 @@ spec:
               mkdir -p /data/.picoclaw/workspace
               umask 077
               sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/config.json > /data/.picoclaw/config.json
-              cp /template/AGENT.md /data/.picoclaw/workspace/AGENT.md
+              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/AGENT.md > /data/.picoclaw/workspace/AGENT.md
               mem=/data/.picoclaw/workspace/memory
               if [ -d "$mem" ]; then chmod -R u+w "$mem"; rm -rf "$mem"; fi
               mkdir "$mem"

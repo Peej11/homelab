@@ -13,7 +13,7 @@ spec:
   mode: chat
   podLabels:
     llmkube-model: "true"
-  contextSize: 65536
+  contextSize: 131072
   parallelSlots: 1
   flashAttention: true
   jinja: true
