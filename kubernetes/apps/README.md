@@ -152,6 +152,9 @@ Plex Media Server organizes your video, music, and photo collections and streams
 ### [Prometheus](https://github.com/prometheus/prometheus)
 Prometheus is a great systems monitoring and alerting toolkit. It's the datasource that is used by Grafana to display your cluster statistics and information. This install is a part of the [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) which is helpful for monitoring a K8S cluster.
 
+### [Quantum Org Server](https://github.com/ghostncoffee/quantum-ledger)
+Quantum Org Server is the self-hosted org sync server for Quantum Ledger, a Star Citizen economy tracker. Members' desktop apps sync mining runs, hauling contracts, trades, blueprints and hangars to it, and officers manage the org from its web dashboard. It also runs the built-in Discord bot for org stats, leaderboards and operations planning.
+
 ### [Reflector](https://github.com/emberstack/kubernetes-reflector)
 Reflector is a Kubernetes addon designed to monitor changes to resources (`secret` and `configmap`) and reflect changes to mirror resources in the same or other namespaces.
 
