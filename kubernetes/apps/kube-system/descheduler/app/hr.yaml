@@ -32,6 +32,10 @@ spec:
                   extraEnabled:
                     - PodsWithPVC
             - name: RemoveDuplicates
+              args:
+                namespaces:
+                  exclude:
+                    - toolhive
             - name: RemovePodsHavingTooManyRestarts
               args:
                 podRestartThreshold: 100
@@ -43,8 +47,15 @@ spec:
             - name: RemovePodsViolatingNodeTaints
             - name: RemovePodsViolatingInterPodAntiAffinity
             - name: RemovePodsViolatingTopologySpreadConstraint
+              args:
+                namespaces:
+                  exclude:
+                    - toolhive
             - name: LowNodeUtilization
               args:
+                evictableNamespaces:
+                  exclude:
+                    - toolhive
                 thresholds:
                   cpu: 20
                   memory: 20

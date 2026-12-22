@@ -1,0 +1,13 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-mcp-healer-apiserver
+  namespace: toolhive
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-healer
+  egress:
+    - toEntities:
+        - kube-apiserver

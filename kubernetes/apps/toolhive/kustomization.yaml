@@ -13,4 +13,5 @@ resources:
   - ./servers/mealie-munchlax/ks.yaml
   - ./servers/grocy-munchlax/ks.yaml
   - ./servers/worn-machop/ks.yaml
+  - ./mcp-healer/ks.yaml
   - ./alert.yaml
