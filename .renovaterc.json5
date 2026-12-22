@@ -259,16 +259,35 @@
     },
     {
       description: 'Separate Talos Updates',
-      matchDatasources: [
-        'custom.talos-factory',
-      ],
-      matchPackageNames: [
+      matchDepNames: [
         'siderolabs/talos',
+        'ghcr.io/siderolabs/talosctl',
+        'aqua:siderolabs/talos',
       ],
       separateMajorMinor: true,
       separateMinorPatch: true,
       semanticCommitScope: 'container',
       commitMessageTopic: '{{depName}}',
+    },
+    {
+      description: 'Talos Group: OS, talosctl image and talosctl CLI move together',
+      groupName: 'Talos',
+      matchDepNames: [
+        'siderolabs/talos',
+        'ghcr.io/siderolabs/talosctl',
+        'aqua:siderolabs/talos',
+      ],
+      matchUpdateTypes: [
+        'major',
+        'minor',
+        'patch',
+      ],
+      automerge: false,
+      semanticCommitScope: 'talos',
+      group: {
+        commitMessageTopic: '{{{groupName}}} group',
+      },
+      minimumGroupSize: 3,
     },
     {
       matchUpdateTypes: [
