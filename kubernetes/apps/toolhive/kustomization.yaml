@@ -11,4 +11,5 @@ resources:
   - ./servers/prometheus/ks.yaml
   - ./servers/github-smeargle/ks.yaml
   - ./servers/mealie-munchlax/ks.yaml
+  - ./servers/grocy-munchlax/ks.yaml
   - ./alert.yaml

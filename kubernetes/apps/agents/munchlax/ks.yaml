@@ -13,6 +13,8 @@ spec:
       namespace: flux-system
     - name: mealie-munchlax
       namespace: toolhive-system
+    - name: grocy-munchlax
+      namespace: toolhive-system
   decryption:
     provider: sops
     secretRef:

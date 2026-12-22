@@ -1,0 +1,23 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mcp-grocy-munchlax
+  namespace: toolhive
+spec:
+  podSelector:
+    matchLabels:
+      toolhive-name: grocy-munchlax
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: grocy
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: grocy
+      ports:
+        - protocol: TCP
+          port: 80

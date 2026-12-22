@@ -1,0 +1,47 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grocy-munchlax-mcp
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: grocy-munchlax
+data:
+  mcp-grocy.yaml: |
+    tools:
+      inventory_stock_get_all:
+        enabled: true
+      inventory_stock_get_volatile:
+        enabled: true
+      inventory_stock_get_by_location:
+        enabled: true
+      inventory_stock_get_by_product:
+        enabled: true
+      inventory_products_get:
+        enabled: true
+      inventory_products_get_groups:
+        enabled: true
+      inventory_products_lookup:
+        enabled: true
+      inventory_transactions_purchase:
+        enabled: true
+      inventory_transactions_consume:
+        enabled: true
+      inventory_transactions_transfer:
+        enabled: true
+      inventory_transactions_open:
+        enabled: true
+      inventory_transactions_adjust:
+        enabled: true
+      inventory_stock_entry_consume:
+        enabled: true
+      inventory_stock_entry_transfer:
+        enabled: true
+      inventory_stock_entry_open:
+        enabled: true
+      household_actions_undo:
+        enabled: true
+      system_locations_get:
+        enabled: true
+      system_units_get:
+        enabled: true

@@ -1,0 +1,68 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: grocy-munchlax
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: grocy-munchlax
+spec:
+  image: ghcr.io/miguelangel-nubla/mcp-grocy:v2.10.0@sha256:0992dfa9d5d89bb17f00a7c0a65d7e416006ee80b22277961a01bb436b0d36c1
+  transport: stdio
+  proxyMode: streamable-http
+  proxyPort: 8080
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  podTemplateSpec:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: mcp
+          env:
+            - name: GROCY_BASE_URL
+              value: http://grocy.grocy.svc.cluster.local
+            - name: GROCY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: grocy-munchlax-mcp
+                  key: GROCY_API_KEY
+            - name: LOG_LEVEL
+              value: WARN
+          volumeMounts:
+            - name: config
+              mountPath: /app/mcp-grocy.yaml
+              subPath: mcp-grocy.yaml
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: config
+          configMap:
+            name: grocy-munchlax-mcp
+        - name: tmp
+          emptyDir: {}

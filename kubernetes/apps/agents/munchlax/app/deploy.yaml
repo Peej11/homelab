@@ -50,8 +50,7 @@ spec:
               mkdir -p /data/.picoclaw/workspace
               umask 077
               ids=$(printf '%s' "${DISCORD_ALLOW_FROM}" | tr -cd '0-9,' | sed 's/,/","/g')
-              reasoning=$(printf '%s' "${DISCORD_REASONING_CHANNEL_ID}" | tr -cd '0-9')
-              sed -e "s|__DISCORD_ALLOW_FROM__|\"${ids}\"|" -e "s|__DISCORD_REASONING_CHANNEL_ID__|${reasoning}|" /template/config.json > /data/.picoclaw/config.json
+              sed -e "s|__DISCORD_ALLOW_FROM__|\"${ids}\"|" /template/config.json > /data/.picoclaw/config.json
               cp /template/AGENT.md /data/.picoclaw/workspace/AGENT.md
           env:
             - name: DISCORD_ALLOW_FROM
@@ -59,12 +58,6 @@ spec:
                 secretKeyRef:
                   name: munchlax
                   key: DISCORD_ALLOW_FROM
-            - name: DISCORD_REASONING_CHANNEL_ID
-              valueFrom:
-                secretKeyRef:
-                  name: munchlax
-                  key: DISCORD_REASONING_CHANNEL_ID
-                  optional: true
           volumeMounts:
             - name: data
               mountPath: /data

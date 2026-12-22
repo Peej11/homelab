@@ -1,6 +1,6 @@
 # Munchlax
 
-PicoClaw agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), over Discord. It runs on the llmkube router and its own ToolHive `mealie-munchlax` MCP server ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)). Its instructions are in `AGENT.md`, inside `app/cm.sops.yaml`.
+PicoClaw agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), and pantry, fridge and freezer stock in [Grocy](../../grocy), over Discord. It runs on the llmkube router and its own ToolHive MCP servers: `mealie-munchlax` ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)) and `grocy-munchlax` ([miguelangel-nubla/mcp-grocy](https://github.com/miguelangel-nubla/mcp-grocy)). Its instructions are in `AGENT.md`, inside `app/cm.sops.yaml`.
 
 ## Permissions
 
@@ -11,6 +11,11 @@ PicoClaw agent for the household: recipes, meal plans and shopping lists in [Mea
   - create recipes, rate them, mark them as made
 
   It can't edit or delete existing recipes, delete anything else, or change categories, tags, foods or units.
+- **Grocy:** a dedicated Grocy user, through the `grocy-munchlax` MCP server. Only Munchlax can reach that server. The server enables only the 18 tools in `toolhive/servers/grocy-munchlax/cm.yaml`:
+  - read stock (all, by location, by product, expiring soon), products, product groups, locations and units
+  - add, consume, open, move and correct stock, and undo its last change
+
+  It can't create or delete products, locations or groups, and it has no Grocy recipe, meal plan, shopping list, chore or battery tools. Recipes and shopping lists stay in Mealie.
 - **Web:** SearXNG search, plus `web_fetch` to read recipe pages. Egress is HTTPS to the public internet only (private ranges are blocked).
 - **Cluster and GitHub:** none.
 
@@ -22,13 +27,20 @@ PicoClaw agent for the household: recipes, meal plans and shopping lists in [Mea
 
 Anything Munchlax creates shows Munchlax as the author in Mealie.
 
+## Grocy user setup
+
+1. In Grocy, as an admin: **Manage users → Add**. Name it "Munchlax". Under **Permissions**, turn on the stock permissions and leave user management, master data and settings off.
+2. Log in as Munchlax: **user menu → Manage API keys → Add**.
+3. Put it in `toolhive/servers/grocy-munchlax/secret.sops.yaml` as `GROCY_API_KEY`.
+
+Stock changes Munchlax makes show the Munchlax user in Grocy's stock journal.
+
 ## Discord bot setup
 
 Same steps as [Diglett](../diglett/README.md#discord-bot-setup), with a bot named "Munchlax" and its own channel. `app/secret.sops.yaml` needs:
 
 - `DISCORD_TOKEN`: the bot token.
 - `DISCORD_ALLOW_FROM`: the Discord user IDs allowed to use it, comma-separated, for example `"111,222"`. The init container renders them into `allow_from`.
-- `DISCORD_REASONING_CHANNEL_ID` (optional): the ID of a private channel only you can see. Munchlax posts its reasoning there, keeping the family channel clean. The bot needs View Channel and Send Messages in it. Leave the key out to turn this off.
 
 If something fails, reply "details" in the chat to get the failed step and the exact error.
 
@@ -42,4 +54,7 @@ Same as Diglett. On every start, an init container renders `config.json` from th
 - "add the ingredients for lasagna to the shopping list"
 - "save this recipe: <link>"
 - "we made the tacos last night, 5 stars"
+- "what's expiring in the next two weeks?" / "what's in the chest freezer?"
+- "we used the last of the ground beef" / "move two packs of chicken from the chest freezer to the fridge"
+- "what can I make for dinner with what we have?"
 - Schedule it: "every Sunday at 4pm, suggest a dinner plan for the week and ask before adding it".
