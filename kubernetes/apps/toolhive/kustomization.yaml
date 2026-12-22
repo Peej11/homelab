@@ -12,4 +12,5 @@ resources:
   - ./servers/github-smeargle/ks.yaml
   - ./servers/mealie-munchlax/ks.yaml
   - ./servers/grocy-munchlax/ks.yaml
+  - ./servers/worn-machop/ks.yaml
   - ./alert.yaml

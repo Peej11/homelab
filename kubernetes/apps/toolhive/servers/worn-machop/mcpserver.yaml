@@ -1,0 +1,57 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: worn-machop
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: worn-machop
+spec:
+  image: ghcr.io/peej11/worn-mcp:0.1.0@sha256:6df5f7d03b95e1b59aaf9f4366c28b83cfef391e1c72412ec29af6eb0fac7293
+  transport: stdio
+  proxyMode: streamable-http
+  proxyPort: 8080
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  podTemplateSpec:
+    metadata:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: mcp
+          env:
+            - name: WORN_URL
+              value: http://worn-ui.worn.svc.cluster.local:8080
+            - name: WORN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: worn-machop-mcp
+                  key: WORN_TOKEN
+            - name: LOG_LEVEL
+              value: warn
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault

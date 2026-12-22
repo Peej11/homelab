@@ -1,0 +1,23 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mcp-worn-machop
+  namespace: toolhive
+spec:
+  podSelector:
+    matchLabels:
+      toolhive-name: worn-machop
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: worn
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: worn
+      ports:
+        - protocol: TCP
+          port: 8080

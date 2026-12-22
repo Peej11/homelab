@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: worn-machop
+      namespace: toolhive-system
   decryption:
     provider: sops
     secretRef:
