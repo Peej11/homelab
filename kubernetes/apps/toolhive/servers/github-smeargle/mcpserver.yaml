@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: github-smeargle
 spec:
-  image: ghcr.io/github/github-mcp-server:v2.4.1@sha256:7eae7f2c66ead4304e5695676cdcb17469fbf3eaa557c1fcb664adb934af7bf6
+  image: ghcr.io/github/github-mcp-server:v2.4.2@sha256:ee8e77d5aef64020a222d95900fc91064259dfd683b71db315c79a618d8eec97
   args:
     - stdio
     - --tools=list_pull_requests,search_pull_requests,pull_request_read,get_file_contents,get_commit,list_commits,list_releases,get_latest_release,get_release_by_tag,list_tags,add_issue_comment,update_issue_comment
