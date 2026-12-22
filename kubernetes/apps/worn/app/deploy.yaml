@@ -30,7 +30,7 @@ spec:
                       - amd64
       containers:
         - name: server
-          image: ghcr.io/peej11/worn:0.16.0@sha256:db95130ae5c09f8cba16e6e98bebac14119c2e201a6e02d373521ee3a9611dfd
+          image: ghcr.io/peej11/worn:0.17.0@sha256:ac31ff0e138123861ba3f70baad1fe18a5cb7ab28c7711531f74f8add10421f4
           imagePullPolicy: IfNotPresent
           env:
             - name: LISTEN_ADDR
