@@ -62,7 +62,6 @@ spec:
                 drop:
                   - ALL
     defaultPodOptions:
-      runtimeClassName: nvidia
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

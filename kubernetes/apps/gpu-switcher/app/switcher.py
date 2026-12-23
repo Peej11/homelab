@@ -31,7 +31,8 @@ FULL_CHECK_EVERY = int(os.environ.get("FULL_CHECK_EVERY", "300"))
 HANDLER_RESTART_AFTER = int(os.environ.get("HANDLER_RESTART_AFTER", "180"))
 HEARTBEAT = os.environ.get("HEARTBEAT_FILE", "/tmp/heartbeat")
 
-LABEL = "gpu.homelab/mode"
+LABEL = "nvidia.com/gpu.deploy.operands"
+OPERATOR_NS = "gpu-operator"
 PAUSE_ANNOTATION = "gpu.homelab/switcher"
 GPU_RESOURCE = "nvidia.com/gpu"
 DONE = None
@@ -102,6 +103,11 @@ def is_launcher(pod):
 
 def in_namespace_with_label(pod, namespace, key, value):
     return pod["metadata"]["namespace"] == namespace and pod["metadata"].get("labels", {}).get(key) == value
+
+
+def is_operand(pod):
+    owners = pod["metadata"].get("ownerReferences", [])
+    return pod["metadata"]["namespace"] == OPERATOR_NS and any(o.get("kind") == "DaemonSet" for o in owners)
 
 
 def delete_pod(pod):
@@ -202,7 +208,7 @@ class Switcher:
         self.last_message = None
 
     def settled(self, desired, node):
-        labelled = node["metadata"].get("labels", {}).get(LABEL) == "vm"
+        labelled = node["metadata"].get("labels", {}).get(LABEL) == "false"
         if desired == "vm":
             return labelled and driver(GPU) == "vfio-pci" and allocatable(node, VFIO_RESOURCE) >= 1
         return (not labelled and driver(GPU) == "nvidia" and override(GPU) is None
@@ -210,11 +216,11 @@ class Switcher:
 
     def to_vm(self):
         node = get_node()
-        if node["metadata"].get("labels", {}).get(LABEL) != "vm":
-            set_label("vm")
-            return f"labelled {NODE} {LABEL}=vm to remove nvidia-device-plugin"
+        if node["metadata"].get("labels", {}).get(LABEL) != "false":
+            set_label("false")
+            return f"labelled {NODE} {LABEL}=false to remove GPU Operator components"
         pods = [p for p in pods_on_node() if active(p)]
-        plugin = [ref(p) for p in pods if p["metadata"]["namespace"] == "nvidia-device-plugin"]
+        plugin = [ref(p) for p in pods if is_operand(p)]
         if plugin:
             return f"waiting for {', '.join(plugin)} to leave {NODE}"
         if allocatable(node, GPU_RESOURCE) > 0:
@@ -270,7 +276,7 @@ class Switcher:
         node = get_node()
         if LABEL in node["metadata"].get("labels", {}):
             set_label(None)
-            return f"removed {LABEL} from {NODE} to bring back nvidia-device-plugin"
+            return f"removed {LABEL} from {NODE} to bring back GPU Operator components"
         if allocatable(node, GPU_RESOURCE) == 0:
             return f"waiting for {GPU_RESOURCE} to come back"
         return DONE

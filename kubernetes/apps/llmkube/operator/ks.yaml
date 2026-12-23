@@ -11,8 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
-    - name: nvidia-device-plugin
-      namespace: nvidia-device-plugin
+    - name: gpu-operator
+      namespace: gpu-operator
   decryption:
     provider: sops
     secretRef:

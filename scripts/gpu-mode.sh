@@ -100,7 +100,7 @@ wait_for() {
 }
 
 no_device_plugin_pod() {
-  [[ -z "$(kubectl -n nvidia-device-plugin get pods --field-selector spec.nodeName=$NODE -o name 2>/dev/null)" ]]
+  [[ -z "$(kubectl -n gpu-operator get pods --field-selector spec.nodeName=$NODE -o json 2>/dev/null | jq -r '.items[] | select(.metadata.ownerReferences[]?.kind == "DaemonSet") | .metadata.name')" ]]
 }
 
 nvidia_gpu_gone() { [[ "$(gpu_allocatable nvidia.com/gpu)" == 0 ]]; }
@@ -123,7 +123,7 @@ cmd_status() {
   talosctl -n "$NODE_IP" ls /dev/vfio 2>/dev/null | awk 'NR>1 {print "  " $2}'
   log "Talos service $PERSISTENCED"
   talosctl -n "$NODE_IP" service "$PERSISTENCED" 2>/dev/null | awk '/^STATE|^HEALTH/ {print "  " $0}' || true
-  log "Node label gpu.homelab/mode: $(kubectl get node "$NODE" -o jsonpath='{.metadata.labels.gpu\.homelab/mode}')"
+  log "Node label nvidia.com/gpu.deploy.operands: $(kubectl get node "$NODE" -o jsonpath='{.metadata.labels.nvidia\.com/gpu\.deploy\.operands}')"
   log "gpu-switcher annotation: $(kubectl get node "$NODE" -o jsonpath='{.metadata.annotations.gpu\.homelab/switcher}')"
   log "Allocatable nvidia.com/gpu=$(gpu_allocatable nvidia.com/gpu) $VFIO_RESOURCE=$(gpu_allocatable "$VFIO_RESOURCE")"
   log "GPU pods on $NODE"
@@ -135,9 +135,9 @@ cmd_status() {
 cmd_vm() {
   [[ "$(driver_of "$GPU")" == vfio-pci ]] && { log "GPU already bound to vfio-pci"; cmd_status; return; }
 
-  log "1/7 Excluding $NODE from nvidia-device-plugin"
-  kubectl label node "$NODE" gpu.homelab/mode=vm --overwrite >/dev/null
-  wait_for "device plugin pod to leave $NODE" 18 no_device_plugin_pod || die "device plugin pod still on $NODE"
+  log "1/7 Removing GPU Operator components from $NODE"
+  kubectl label node "$NODE" nvidia.com/gpu.deploy.operands=false --overwrite >/dev/null
+  wait_for "GPU Operator pods to leave $NODE" 18 no_device_plugin_pod || die "GPU Operator pods still on $NODE"
 
   log "2/7 Waiting for kubelet to drop nvidia.com/gpu (endpoint grace period is up to 5m)"
   wait_for "nvidia.com/gpu allocatable to reach 0" 36 nvidia_gpu_gone || die "nvidia.com/gpu still allocatable"
@@ -193,12 +193,12 @@ done" || die "rebind failed; rebooting $NODE restores the NVIDIA driver"
   log "2/4 Starting $PERSISTENCED"
   talosctl -n "$NODE_IP" service "$PERSISTENCED" start || true
 
-  log "3/4 Re-enabling nvidia-device-plugin on $NODE"
-  kubectl label node "$NODE" gpu.homelab/mode- >/dev/null 2>&1 || true
+  log "3/4 Re-enabling GPU Operator components on $NODE"
+  kubectl label node "$NODE" nvidia.com/gpu.deploy.operands- >/dev/null 2>&1 || true
 
   log "4/4 Waiting for nvidia.com/gpu to come back"
   wait_for "nvidia.com/gpu allocatable" 18 bash -c "[[ \$(kubectl get node $NODE -o jsonpath='{.status.allocatable.nvidia\.com/gpu}') -gt 0 ]]" \
-    || die "nvidia.com/gpu not advertised; check the nvidia-device-plugin pod on $NODE"
+    || die "nvidia.com/gpu not advertised; check the gpu-operator pods on $NODE"
 
   log "GPU is back on the host; Pending GPU pods will schedule on their own"
 }

@@ -3,7 +3,7 @@ apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Provider
 metadata:
   name: discord
-  namespace: nvidia-device-plugin
+  namespace: gpu-operator
 spec:
   type: discord
   secretRef:
@@ -12,11 +12,11 @@ spec:
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
 metadata:
-  name: nvidia-device-plugin-alert
-  namespace: nvidia-device-plugin
+  name: gpu-operator-alert
+  namespace: gpu-operator
 spec:
   eventMetadata:
-    summary: "NVIDIA Device Plugin"
+    summary: "NVIDIA GPU Operator"
   providerRef:
     name: discord
   eventSeverity: info
@@ -25,10 +25,10 @@ spec:
   eventSources:
     - kind: Kustomization
       name: '*'
-      namespace: nvidia-device-plugin
+      namespace: gpu-operator
     - kind: HelmRelease
       name: '*'
-      namespace: nvidia-device-plugin
+      namespace: gpu-operator
     - kind: HelmRepository
       name: '*'
-      namespace: nvidia-device-plugin
+      namespace: gpu-operator

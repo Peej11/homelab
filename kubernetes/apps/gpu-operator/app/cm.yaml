@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: time-slicing-config
-  namespace: nvidia-device-plugin
+  namespace: gpu-operator
 data:
   any: |-
     version: v1

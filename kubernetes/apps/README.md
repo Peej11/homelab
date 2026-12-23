@@ -87,11 +87,14 @@ A lightweight, highly customizable dashboard that displays your feeds in a beaut
 ### [Grafana](https://github.com/grafana/grafana)
 Grafana lets you query, visualize, alert on, and explore your metrics, logs, and traces wherever they're stored. This install is a part of the [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack) which is helpful for monitoring a K8S cluster. It comes with many helpful default dashboards. The default credentials for this install is `admin`/`prom-operator`.
 
+### [GPU Operator](https://github.com/NVIDIA/gpu-operator)
+The NVIDIA GPU Operator manages the software components needed to run GPU workloads on Kubernetes. Here the driver comes from the Talos `nvidia-open-gpu-kernel-modules` and `nvidia-container-toolkit` extensions, and the operator installs the NVIDIA Container Toolkit, the device plugin (time-sliced into 8 shares of the RTX 3090), GPU feature discovery and the DCGM exporter for Prometheus. Pods get the GPU through CDI by requesting `nvidia.com/gpu`, with no RuntimeClass needed.
+
 ### [GPU Switcher](./gpu-switcher)
-A small controller that hands a GPU between the host and VM. While the VM's instance is active it removes the NVIDIA device plugin from vision, evicts the GPU workloads (Plex, Handbrake, LLMKube models) so they wait as Pending, stops `nvidia-persistenced` through the Talos API, binds the card to `vfio-pci`, and restarts `virt-handler` so KubeVirt advertises it. When the VM stops it reverses every step. It's a stdlib Python loop in the official Python image with `talosctl` mounted as an image volume, scoped RBAC, and a Talos `os:operator` service account. Annotate vision with `gpu.homelab/switcher=paused` to switch by hand with `scripts/gpu-mode.sh`.
+A small controller that hands a GPU between the host and VM. While the VM's instance is active it labels vision `nvidia.com/gpu.deploy.operands=false` so the GPU Operator removes its components, evicts the GPU workloads (Plex, Handbrake, LLMKube models) so they wait as Pending, stops `nvidia-persistenced` through the Talos API, binds the card to `vfio-pci`, and restarts `virt-handler` so KubeVirt advertises it. When the VM stops it reverses every step. It's a stdlib Python loop in the official Python image with `talosctl` mounted as an image volume, scoped RBAC, and a Talos `os:operator` service account. Annotate vision with `gpu.homelab/switcher=paused` to switch by hand with `scripts/gpu-mode.sh`.
 
 GPU workloads are found dynamically, but new ones have to follow these rules:
-- **Request the GPU as a resource.** Any pod on vision with an `nvidia.com/gpu` limit is evicted, in any namespace. A pod that only uses `runtimeClassName: nvidia` without requesting the resource isn't evicted, so the switcher refuses to unbind and the VM stays Pending (the logs name the process holding the GPU).
+- **Request the GPU as a resource.** Any pod on vision with an `nvidia.com/gpu` limit is evicted, in any namespace. A pod that uses the GPU without requesting the resource isn't evicted, so the switcher refuses to unbind and the VM stays Pending (the logs name the process holding the GPU).
 - **Namespaces need a RoleBinding.** The switcher can only delete pods in `media`, `llmkube` and `kubevirt`. A GPU workload in any other namespace makes the switcher log a 403 and retry while the VM stays Pending. Add a `gpu-switcher-delete-pods` RoleBinding for the namespace in `gpu-switcher/app/rbac.yaml`.
 - **Eviction is a plain pod delete.** Jobs in progress (for example a Handbrake encode) are killed, and bare pods without a controller aren't recreated.
 
@@ -139,9 +142,6 @@ Test analysis software that records your internet speed for up to 30 days.
 
 ### [Node Feature Discovery](https://github.com/kubernetes-sigs/node-feature-discovery)
 Node Feature Discovery is an addon to detect node capabilities for Kubernetes. It detects hardware features available on each node in a Kubernetes cluster, and advertises those features using node labels and optionally node extended resources, annotations and node taints. Node Feature Discovery is compatible with any recent version of Kubernetes (v1.24+).
-
-### [Nvidia Device Plugin](https://github.com/NVIDIA/k8s-device-plugin)
-The NVIDIA device plugin for Kubernetes is a Daemonset that allows you to automatically expose the number of GPUs on each nodes of your cluster, keep track of the health of your GPUs, and run GPU enabled containers in your Kubernetes cluster.
 
 ### [Open WebUI](https://github.com/open-webui/open-webui)
 Open WebUI is an extensible, feature-rich, and user-friendly self-hosted AI platform designed to operate entirely offline. It supports various LLM runners like Ollama and OpenAI-compatible APIs, with built-in inference engine for RAG, making it a powerful AI deployment solution.
