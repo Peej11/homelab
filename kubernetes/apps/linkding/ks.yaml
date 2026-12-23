@@ -55,6 +55,8 @@ spec:
       namespace: flux-system
     - name: linkding-db
       namespace: linkding
+    - name: linkding-pgdump
+      namespace: linkding
   decryption:
     provider: sops
     secretRef:
@@ -94,8 +96,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
       app.kubernetes.io/namespace: *namespace
+  force: true
   interval: 4h
   path: ./kubernetes/templates/pgdump
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       PGDUMP_NAMESPACE: linkding
@@ -111,5 +116,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: linkding
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

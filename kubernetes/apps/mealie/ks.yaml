@@ -55,6 +55,8 @@ spec:
       namespace: flux-system
     - name: mealie-db
       namespace: mealie
+    - name: mealie-pgdump
+      namespace: mealie
     - name: mealie-volsync
       namespace: mealie
   decryption:
@@ -137,8 +139,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
       app.kubernetes.io/namespace: *namespace
+  force: true
   interval: 4h
   path: ./kubernetes/templates/pgdump
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       PGDUMP_NAMESPACE: mealie
@@ -154,5 +159,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: mealie
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

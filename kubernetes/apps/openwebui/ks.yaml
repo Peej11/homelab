@@ -55,6 +55,8 @@ spec:
       namespace: flux-system
     - name: openwebui-db
       namespace: openwebui
+    - name: openwebui-pgdump
+      namespace: openwebui
     - name: openwebui-data-volsync
       namespace: openwebui
   decryption:
@@ -138,8 +140,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
       app.kubernetes.io/namespace: *namespace
+  force: true
   interval: 4h
   path: ./kubernetes/templates/pgdump
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       PGDUMP_NAMESPACE: openwebui
@@ -155,5 +160,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: openwebui
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true
