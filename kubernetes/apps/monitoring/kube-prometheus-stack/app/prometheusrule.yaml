@@ -56,3 +56,35 @@ spec:
           annotations:
             summary: VolSync mover {{ $labels.namespace }}/{{ $labels.job_name }} keeps failing
             description: Job {{ $labels.namespace }}/{{ $labels.job_name }} has {{ $value }} failed pods. Common causes are OOM kills and stale restic locks.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pgdump
+  namespace: monitoring
+spec:
+  groups:
+    - name: pgdump
+      rules:
+        - alert: PgDumpBackupTooOld
+          expr: |
+            time() - max by (namespace, cronjob) (
+              kube_cronjob_status_last_successful_time{cronjob=~".+-pgdump"}
+                or on (namespace, cronjob)
+              kube_cronjob_created{cronjob=~".+-pgdump"}
+            ) > 36 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Postgres backup {{ $labels.namespace }}/{{ $labels.cronjob }} is stale
+            description: CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} last succeeded {{ $value | humanizeDuration }} ago, or has never succeeded since it was created that long ago.
+        - alert: PgDumpBackupFailed
+          expr: |
+            max by (namespace, job_name) (kube_job_failed{job_name=~".+-pgdump-.+", condition="true"}) == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Postgres backup job {{ $labels.namespace }}/{{ $labels.job_name }} failed
+            description: Job {{ $labels.namespace }}/{{ $labels.job_name }} failed. Check the pg-dump and restic container logs with kubectl -n {{ $labels.namespace }} logs job/{{ $labels.job_name }} --all-containers.
