@@ -99,7 +99,7 @@ spec:
             claimName: gaming-root
         - name: virtio-drivers
           containerDisk:
-            image: quay.io/kubevirt/virtio-container-disk:v1.10.0
+            image: quay.io/kubevirt/virtio-container-disk:v1.10.0@sha256:5a5ba4aca319c670c803c47475a1350bdea7db7613f0602cf3cfd58fe3e53870
       dnsPolicy: None
       dnsConfig:
         nameservers:
