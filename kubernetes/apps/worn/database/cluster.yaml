@@ -20,3 +20,4 @@ spec:
     kind: ClusterImageCatalog
     name: postgresql
     major: 18
+  primaryUpdateMethod: switchover
