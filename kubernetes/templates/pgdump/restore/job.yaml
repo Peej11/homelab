@@ -1,0 +1,83 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${PGDUMP_CLUSTER}-pg-restore
+  namespace: ${PGDUMP_NAMESPACE}
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ${PGDUMP_CLUSTER}-pgdump
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        fsGroup: 26
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: restic-dump
+          image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              restic snapshots --host ${PGDUMP_CLUSTER}
+              restic dump --host ${PGDUMP_CLUSTER} ${PGDUMP_SNAPSHOT:=latest} /dump/${PGDUMP_CLUSTER}.dump > /restore/${PGDUMP_CLUSTER}.dump
+              ls -l /restore
+          envFrom:
+            - secretRef:
+                name: ${PGDUMP_CLUSTER}-pgdump
+          env:
+            - name: RESTIC_CACHE_DIR
+              value: /cache
+          volumeMounts:
+            - name: restore
+              mountPath: /restore
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: pg-restore
+          image: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie@sha256:42708a75345b7a48fdd9257b071830783a97fd228529196b6313187a7198e185
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error --dbname="$$PGURI" /restore/${PGDUMP_CLUSTER}.dump
+              echo "restore finished"
+          env:
+            - name: PGURI
+              valueFrom:
+                secretKeyRef:
+                  name: ${PGDUMP_TARGET_CLUSTER:=${PGDUMP_CLUSTER}}-app
+                  key: uri
+          volumeMounts:
+            - name: restore
+              mountPath: /restore
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: restore
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

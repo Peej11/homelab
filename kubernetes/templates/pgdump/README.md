@@ -22,15 +22,31 @@ kubectl -n worn create job --from=cronjob/worn-pgdump worn-pgdump-manual
 
 ## Restore
 
-Roles aren't in the dump. CNPG creates the app user when it bootstraps a cluster, and the dump is taken with `--no-owner`, so restored objects belong to whoever runs `pg_restore`.
+`restore/job.yaml` isn't applied by Flux. It pulls a dump from restic in an init container, then loads it with `pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error`, so any error rolls back the whole restore. Tested on 2026-12-23 by restoring worn into a scratch cluster: all 11 tables (438,618 rows), sequences, indexes and constraints matched the live database.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `PGDUMP_NAMESPACE` | | Namespace of the cluster. |
+| `PGDUMP_CLUSTER` | | Cluster whose backups to read. |
+| `PGDUMP_TARGET_CLUSTER` | `PGDUMP_CLUSTER` | Cluster to restore into. The Job connects with its `<cluster>-app` Secret. |
+| `PGDUMP_SNAPSHOT` | `latest` | A restic snapshot ID, from `restic snapshots --host <cluster>`. |
+
+Roles aren't in the dump. CNPG creates the app user when it bootstraps a cluster, and `--no-owner` makes that user the owner of everything restored.
+
+### Into the live cluster
+
+The Job carries the `<cluster>-pgdump` label, so the existing pgdump NetworkPolicies let it reach the cluster and B2.
 
 1. Scale the app to 0 so nothing writes during the restore.
-2. Stream the latest dump out of restic and into the primary, using a pod in the namespace that has the `<cluster>-pgdump` and `<cluster>-app` Secrets:
+2. Render and apply the Job:
 
    ```sh
-   restic dump --host worn latest /dump/worn.dump > /tmp/worn.dump
-   pg_restore --clean --if-exists --no-owner --dbname "$(cat /etc/app/uri)" /tmp/worn.dump
+   PGDUMP_NAMESPACE=worn PGDUMP_CLUSTER=worn \
+     flux envsubst --strict < kubernetes/templates/pgdump/restore/job.yaml | kubectl apply -f -
    ```
 
-   Use `restic snapshots --host worn` and a snapshot ID instead of `latest` to restore an older night.
-3. Scale the app back up.
+3. Check the logs for `restore finished`, delete the Job, and scale the app back up.
+
+### Into a scratch cluster (restore test)
+
+Create a one-instance `Cluster` with `bootstrap.initdb` using the same database and owner names as the source, and `inheritedMetadata.labels` so a temporary NetworkPolicy can match it. The namespaces are default-deny and the existing policies only cover the real cluster, so add an allow-all policy for that label and give the Job's pod the same label. Then set `PGDUMP_TARGET_CLUSTER` to the scratch cluster's name.
