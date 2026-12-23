@@ -16,3 +16,8 @@ spec:
   storage:
     storageClass: rook-cephbp
     size: 5Gi
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 18

@@ -52,7 +52,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: pg-restore
-          image: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie@sha256:42708a75345b7a48fdd9257b071830783a97fd228529196b6313187a7198e185
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701
           command:
             - /bin/sh
             - -ec

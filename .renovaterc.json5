@@ -126,6 +126,20 @@
       },
     },
     {
+      description: 'CloudNativePG Postgres Image Group',
+      groupName: 'cloudnative-pg postgresql',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/cloudnative-pg/postgresql',
+      ],
+      allowedVersions: '/^18\\.\\d+-system-trixie$/',
+      group: {
+        commitMessageTopic: '{{{groupName}}} group',
+      },
+    },
+    {
       description: 'ADS-B Ultrafeeder Build Tags',
       matchDatasources: [
         'docker',

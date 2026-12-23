@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: cnpg-image-catalog
+      namespace: cnpg-operator
   decryption:
     provider: sops
     secretRef:
