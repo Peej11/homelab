@@ -28,6 +28,13 @@ data:
             verbs:
               - list
               - watch
+          - apiGroups:
+              - volsync.backube
+            resources:
+              - replicationsources
+            verbs:
+              - list
+              - watch
       customResourceState:
         enabled: true
         config:
@@ -369,3 +376,37 @@ data:
                       webhook_path:
                         - status
                         - webhookPath
+              - groupVersionKind:
+                  group: volsync.backube
+                  version: v1alpha1
+                  kind: ReplicationSource
+                metricNamePrefix: volsync_replicationsource
+                labelsFromPath:
+                  exported_namespace:
+                    - metadata
+                    - namespace
+                  name:
+                    - metadata
+                    - name
+                metrics:
+                  - name: last_sync_timestamp_seconds
+                    help: Time of the last successful VolSync sync.
+                    each:
+                      type: Gauge
+                      gauge:
+                        path:
+                          - status
+                          - lastSyncTime
+                  - name: latest_mover_result
+                    help: Result of the most recent VolSync mover run.
+                    each:
+                      type: StateSet
+                      stateSet:
+                        labelName: result
+                        path:
+                          - status
+                          - latestMoverStatus
+                          - result
+                        list:
+                          - Successful
+                          - Failed

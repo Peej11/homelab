@@ -19,3 +19,40 @@ spec:
           annotations:
             summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is over 85% full
             description: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: volsync
+  namespace: monitoring
+spec:
+  groups:
+    - name: volsync
+      rules:
+        - alert: VolSyncBackupTooOld
+          expr: |
+            time() - max by (exported_namespace, name) (volsync_replicationsource_last_sync_timestamp_seconds) > 36 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Backup of {{ $labels.exported_namespace }}/{{ $labels.name }} is stale
+            description: The last successful VolSync backup of {{ $labels.exported_namespace }}/{{ $labels.name }} was {{ $value | humanizeDuration }} ago.
+        - alert: VolSyncBackupFailed
+          expr: |
+            max by (exported_namespace, name) (volsync_replicationsource_latest_mover_result{result="Failed"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Backup of {{ $labels.exported_namespace }}/{{ $labels.name }} failed
+            description: The latest VolSync mover run for {{ $labels.exported_namespace }}/{{ $labels.name }} failed. Check the mover logs with kubectl -n {{ $labels.exported_namespace }} logs -l app.kubernetes.io/created-by=volsync.
+        - alert: VolSyncMoverRetrying
+          expr: |
+            max by (namespace, job_name) (kube_job_status_failed{job_name=~"volsync-src-.+"}) > 2
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: VolSync mover {{ $labels.namespace }}/{{ $labels.job_name }} keeps failing
+            description: Job {{ $labels.namespace }}/{{ $labels.job_name }} has {{ $value }} failed pods. Common causes are OOM kills and stale restic locks.
