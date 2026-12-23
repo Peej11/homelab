@@ -1,0 +1,34 @@
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationDestination
+metadata:
+  name: ${VOLSYNC_PVC}-dst
+spec:
+  trigger:
+    manual: restore-once
+  restic:
+    repository: ${VOLSYNC_PVC}-volsync
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ${VOLSYNC_SNAPSHOTCLASS:=rook-ceph-cephfs-snapclass}
+    storageClassName: ${VOLSYNC_STORAGECLASS:=rook-cephfs}
+    accessModes:
+      - ${VOLSYNC_ACCESSMODE:=ReadWriteMany}
+    capacity: ${VOLSYNC_CAPACITY}
+    cacheStorageClassName: rook-cephbp
+    cacheAccessModes:
+      - ReadWriteOnce
+    cacheCapacity: ${VOLSYNC_CACHE_CAPACITY:=1Gi}
+    moverSecurityContext:
+      runAsUser: ${VOLSYNC_UID}
+      runAsGroup: ${VOLSYNC_GID}
+      fsGroup: ${VOLSYNC_GID}
+      fsGroupChangePolicy: OnRootMismatch
+      runAsNonRoot: ${VOLSYNC_NONROOT:=true}
+      seccompProfile:
+        type: RuntimeDefault
+    moverResources:
+      requests:
+        cpu: 50m
+        memory: ${VOLSYNC_MEMORY:=512Mi}
+      limits:
+        memory: ${VOLSYNC_MEMORY:=512Mi}
