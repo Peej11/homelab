@@ -9,7 +9,9 @@ spec:
     initdb:
       database: mealie
       owner: mealie
-  enableSuperuserAccess: true
+      postInitSQL:
+        - GRANT SET ON PARAMETER session_replication_role TO mealie
+  enableSuperuserAccess: false
   instances: 3
   monitoring:
     enablePodMonitor: true
