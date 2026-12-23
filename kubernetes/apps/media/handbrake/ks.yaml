@@ -13,6 +13,8 @@ spec:
       namespace: flux-system
     - name: media-storage
       namespace: media
+    - name: handbrake-volsync
+      namespace: media
   decryption:
     provider: sops
     secretRef:
@@ -46,8 +48,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace media
 spec:
   dependsOn:
-    - name: media-handbrake
-      namespace: media
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -56,6 +56,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: media
@@ -63,6 +65,7 @@ spec:
       VOLSYNC_SCHEDULE: "48 9 * * *"
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"
+      VOLSYNC_CAPACITY: 5Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -73,5 +76,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: media
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

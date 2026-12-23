@@ -103,12 +103,7 @@ spec:
         globalMounts:
           - path: /var/globe_history
       collectd:
-        forceRename: ultrafeeder-collectd
-        type: persistentVolumeClaim
-        accessMode: ReadWriteMany
-        size: 1Gi
-        storageClass: rook-cephfs
-        retain: true
+        existingClaim: ultrafeeder-collectd
         globalMounts:
           - path: /var/lib/collectd
       run:

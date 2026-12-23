@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: quantum-org-server-data-volsync
+      namespace: quantum-ledger
   decryption:
     provider: sops
     secretRef:
@@ -44,8 +46,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace quantum-ledger
 spec:
   dependsOn:
-    - name: quantum-org-server
-      namespace: quantum-ledger
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -54,6 +54,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: quantum-ledger
@@ -62,6 +64,9 @@ spec:
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"
       VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_CAPACITY: 2Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -72,5 +77,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: quantum-ledger
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

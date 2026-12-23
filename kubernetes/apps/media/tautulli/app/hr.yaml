@@ -90,11 +90,7 @@ spec:
             sectionName: https
     persistence:
       config:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteMany
-        size: 5Gi
-        storageClass: rook-cephfs
-        retain: true
+        existingClaim: tautulli
         globalMounts:
           - path: /config
     rawResources:

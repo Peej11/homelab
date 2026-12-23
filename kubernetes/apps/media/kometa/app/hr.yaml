@@ -56,11 +56,7 @@ spec:
           type: RuntimeDefault
     persistence:
       config:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteMany
-        size: 2Gi
-        storageClass: rook-cephfs
-        retain: true
+        existingClaim: kometa
         globalMounts:
           - path: /config
       config-file:

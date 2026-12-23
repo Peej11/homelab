@@ -76,12 +76,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     persistence:
       data:
-        forceRename: quantum-org-server-data
-        type: persistentVolumeClaim
-        accessMode: ReadWriteOnce
-        size: 2Gi
-        storageClass: rook-cephbp
-        retain: true
+        existingClaim: quantum-org-server-data
         globalMounts:
           - path: /app/data
       tmp:

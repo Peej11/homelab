@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: ultrafeeder-collectd-volsync
+      namespace: adsb
   decryption:
     provider: sops
     secretRef:
@@ -44,8 +46,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace adsb
 spec:
   dependsOn:
-    - name: ultrafeeder-app
-      namespace: adsb
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -54,6 +54,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: adsb
@@ -61,6 +63,7 @@ spec:
       VOLSYNC_SCHEDULE: "0 9 * * *"
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"
+      VOLSYNC_CAPACITY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -71,5 +74,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: adsb
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

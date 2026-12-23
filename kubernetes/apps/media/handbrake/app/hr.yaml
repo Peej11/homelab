@@ -78,11 +78,7 @@ spec:
             sectionName: https
     persistence:
       config:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteMany
-        size: 5Gi
-        storageClass: rook-cephfs
-        retain: true
+        existingClaim: handbrake
         globalMounts:
           - path: /config
       storage:
