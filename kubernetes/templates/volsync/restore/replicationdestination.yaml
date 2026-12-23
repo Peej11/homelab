@@ -1,0 +1,24 @@
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationDestination
+metadata:
+  name: ${VOLSYNC_PVC}-restore
+  namespace: ${VOLSYNC_NAMESPACE}
+spec:
+  trigger:
+    manual: restore-once
+  restic:
+    repository: ${VOLSYNC_PVC}-volsync
+    destinationPVC: ${VOLSYNC_DESTINATION_PVC}
+    copyMethod: Direct
+    cacheStorageClassName: rook-cephbp
+    cacheAccessModes:
+      - ReadWriteOnce
+    cacheCapacity: 1Gi
+    moverSecurityContext:
+      runAsUser: ${VOLSYNC_UID}
+      runAsGroup: ${VOLSYNC_GID}
+      fsGroup: ${VOLSYNC_GID}
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault

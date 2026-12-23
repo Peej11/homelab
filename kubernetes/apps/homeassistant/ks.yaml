@@ -35,3 +35,85 @@ spec:
     namespace: flux-system
   timeout: 10m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hass-config-volsync
+  namespace: homeassistant
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace homeassistant
+spec:
+  dependsOn:
+    - name: homeassistant
+      namespace: flux-system
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: homeassistant
+      VOLSYNC_PVC: hass-config
+      VOLSYNC_SCHEDULE: "24 9 * * *"
+      VOLSYNC_UID: "0"
+      VOLSYNC_GID: "0"
+      VOLSYNC_NONROOT: "false"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: homeassistant
+  timeout: 5m
+  wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app zwave-data-volsync
+  namespace: homeassistant
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace homeassistant
+spec:
+  dependsOn:
+    - name: homeassistant
+      namespace: flux-system
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: homeassistant
+      VOLSYNC_PVC: zwave-data
+      VOLSYNC_SCHEDULE: "32 9 * * *"
+      VOLSYNC_UID: "0"
+      VOLSYNC_GID: "0"
+      VOLSYNC_NONROOT: "false"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: homeassistant
+  timeout: 5m
+  wait: false

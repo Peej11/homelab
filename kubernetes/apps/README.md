@@ -200,6 +200,8 @@ The `vms` namespace holds KubeVirt VMs and doubles as a sandbox for untrusted wo
 ### [VolSync](https://github.com/backube/volsync)
 VolSync asynchronously replicates Kubernetes persistent volumes between clusters using either rsync or rclone. It also supports creating backups of persistent volumes via restic.
 
+This install backs up app data PVCs nightly to Backblaze B2 with restic. Restic encrypts everything client-side, so B2 only ever holds ciphertext. Each PVC gets a `<pvc>-volsync` Flux Kustomization next to its app, which renders the shared template in [`kubernetes/templates/volsync`](../templates/volsync) into a ReplicationSource, a repository Secret and a NetworkPolicy that lets the mover reach B2. Each PVC has its own restic repository under `<namespace>/<pvc>` in the bucket. Credentials come from `volsync-secrets`, which Reflector copies into each namespace that has backups. The mover runs as the UID that owns the data.
+
 ### [Wiki.js](https://github.com/Requarks/wiki)
 A modern, lightweight, and powerful wiki app built on NodeJS. This install is the D&D campaign wiki, backed by its own CloudNativePG cluster.
 

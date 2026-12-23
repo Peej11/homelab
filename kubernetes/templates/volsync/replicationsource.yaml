@@ -1,0 +1,36 @@
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: ${VOLSYNC_PVC}
+spec:
+  sourcePVC: ${VOLSYNC_PVC}
+  trigger:
+    schedule: "${VOLSYNC_SCHEDULE}"
+  restic:
+    repository: ${VOLSYNC_PVC}-volsync
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ${VOLSYNC_SNAPSHOTCLASS:=rook-ceph-cephfs-snapclass}
+    cacheStorageClassName: rook-cephbp
+    cacheAccessModes:
+      - ReadWriteOnce
+    cacheCapacity: ${VOLSYNC_CACHE_CAPACITY:=1Gi}
+    pruneIntervalDays: 7
+    retain:
+      daily: 14
+      weekly: 4
+      monthly: 6
+    moverSecurityContext:
+      runAsUser: ${VOLSYNC_UID}
+      runAsGroup: ${VOLSYNC_GID}
+      fsGroup: ${VOLSYNC_GID}
+      fsGroupChangePolicy: OnRootMismatch
+      runAsNonRoot: ${VOLSYNC_NONROOT:=true}
+      seccompProfile:
+        type: RuntimeDefault
+    moverResources:
+      requests:
+        cpu: 50m
+        memory: ${VOLSYNC_MEMORY:=512Mi}
+      limits:
+        memory: ${VOLSYNC_MEMORY:=512Mi}

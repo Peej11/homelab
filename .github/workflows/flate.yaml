@@ -57,6 +57,7 @@ jobs:
             -exec yq -N 'select(.kind == "Namespace") | .metadata.name' {} + \
             | sort -u | while read -r ns; do
               printf -- '---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: cluster-secrets\n  namespace: %s\nstringData:\n  SECRET_DOMAIN: ci.example.com\n  SECRET_DNS: ci.example.com\n' "$ns"
+              printf -- '---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: volsync-secrets\n  namespace: %s\nstringData:\n  VOLSYNC_B2_ENDPOINT: s3.ci.example.com\n  VOLSYNC_B2_BUCKET: ci\n  VOLSYNC_B2_KEY_ID: ci\n  VOLSYNC_B2_APP_KEY: ci\n  VOLSYNC_RESTIC_PASSWORD: ci\n' "$ns"
             done > "${RUNNER_TEMP}/supply.yaml"
 
       - name: Run Flate

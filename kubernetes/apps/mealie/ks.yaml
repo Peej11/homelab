@@ -75,3 +75,43 @@ spec:
     namespace: flux-system
   timeout: 10m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app mealie-volsync
+  namespace: mealie
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace mealie
+spec:
+  dependsOn:
+    - name: mealie-app
+      namespace: mealie
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: mealie
+      VOLSYNC_PVC: mealie
+      VOLSYNC_SCHEDULE: "36 9 * * *"
+      VOLSYNC_UID: "911"
+      VOLSYNC_GID: "911"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: mealie
+  timeout: 5m
+  wait: false

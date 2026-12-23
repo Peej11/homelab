@@ -37,3 +37,43 @@ spec:
     namespace: flux-system
   timeout: 10m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app munchlax-data-volsync
+  namespace: agent-munchlax
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-munchlax
+spec:
+  dependsOn:
+    - name: munchlax-app
+      namespace: agent-munchlax
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-munchlax
+      VOLSYNC_PVC: munchlax-data
+      VOLSYNC_SCHEDULE: "12 9 * * *"
+      VOLSYNC_UID: "65532"
+      VOLSYNC_GID: "65532"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-munchlax
+  timeout: 5m
+  wait: false

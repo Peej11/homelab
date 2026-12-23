@@ -35,3 +35,43 @@ spec:
     namespace: flux-system
   timeout: 10m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app machop-data-volsync
+  namespace: agent-machop
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-machop
+spec:
+  dependsOn:
+    - name: machop-app
+      namespace: agent-machop
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-machop
+      VOLSYNC_PVC: machop-data
+      VOLSYNC_SCHEDULE: "8 9 * * *"
+      VOLSYNC_UID: "65532"
+      VOLSYNC_GID: "65532"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-machop
+  timeout: 5m
+  wait: false
