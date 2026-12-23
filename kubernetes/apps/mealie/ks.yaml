@@ -55,6 +55,8 @@ spec:
       namespace: flux-system
     - name: mealie-db
       namespace: mealie
+    - name: mealie-volsync
+      namespace: mealie
   decryption:
     provider: sops
     secretRef:
@@ -88,8 +90,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace mealie
 spec:
   dependsOn:
-    - name: mealie-app
-      namespace: mealie
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -98,6 +98,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: mealie
@@ -105,6 +107,7 @@ spec:
       VOLSYNC_SCHEDULE: "36 9 * * *"
       VOLSYNC_UID: "911"
       VOLSYNC_GID: "911"
+      VOLSYNC_CAPACITY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -115,8 +118,8 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: mealie
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

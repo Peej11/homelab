@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: myspeed-volsync
+      namespace: myspeed
   decryption:
     provider: sops
     secretRef:
@@ -44,8 +46,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace myspeed
 spec:
   dependsOn:
-    - name: myspeed
-      namespace: myspeed
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -54,6 +54,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: myspeed
@@ -62,6 +64,7 @@ spec:
       VOLSYNC_UID: "0"
       VOLSYNC_GID: "0"
       VOLSYNC_NONROOT: "false"
+      VOLSYNC_CAPACITY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -72,5 +75,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: myspeed
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

@@ -5,5 +5,4 @@ resources:
   - ./cm.sops.yaml
   - ./deploy.yaml
   - ./netpol.yaml
-  - ./pvc.yaml
   - ./secret.sops.yaml

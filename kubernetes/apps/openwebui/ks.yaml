@@ -55,6 +55,8 @@ spec:
       namespace: flux-system
     - name: openwebui-db
       namespace: openwebui
+    - name: openwebui-data-volsync
+      namespace: openwebui
   decryption:
     provider: sops
     secretRef:
@@ -88,8 +90,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace openwebui
 spec:
   dependsOn:
-    - name: openwebui-app
-      namespace: openwebui
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -98,6 +98,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: openwebui
@@ -106,6 +108,7 @@ spec:
       VOLSYNC_UID: "0"
       VOLSYNC_GID: "0"
       VOLSYNC_NONROOT: "false"
+      VOLSYNC_CAPACITY: 10Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -116,8 +119,8 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: openwebui
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

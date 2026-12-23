@@ -11,6 +11,8 @@ spec:
   dependsOn:
     - name: cluster-apps
       namespace: flux-system
+    - name: config-volsync
+      namespace: valheim
   decryption:
     provider: sops
     secretRef:
@@ -40,8 +42,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace valheim
 spec:
   dependsOn:
-    - name: valheim
-      namespace: flux-system
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -50,6 +50,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: valheim
@@ -58,6 +60,7 @@ spec:
       VOLSYNC_UID: "0"
       VOLSYNC_GID: "0"
       VOLSYNC_NONROOT: "false"
+      VOLSYNC_CAPACITY: 4Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -68,5 +71,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: valheim
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true

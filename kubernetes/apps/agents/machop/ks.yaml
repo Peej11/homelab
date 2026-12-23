@@ -13,6 +13,8 @@ spec:
       namespace: flux-system
     - name: worn-machop
       namespace: toolhive-system
+    - name: machop-data-volsync
+      namespace: agent-machop
   decryption:
     provider: sops
     secretRef:
@@ -46,8 +48,6 @@ metadata:
     app.kubernetes.io/part-of: &namespace agent-machop
 spec:
   dependsOn:
-    - name: machop-app
-      namespace: agent-machop
     - name: volsync
       namespace: volsync
   commonMetadata:
@@ -56,6 +56,8 @@ spec:
       app.kubernetes.io/namespace: *namespace
   interval: 4h
   path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
   postBuild:
     substitute:
       VOLSYNC_NAMESPACE: agent-machop
@@ -63,6 +65,7 @@ spec:
       VOLSYNC_SCHEDULE: "8 9 * * *"
       VOLSYNC_UID: "65532"
       VOLSYNC_GID: "65532"
+      VOLSYNC_CAPACITY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -73,5 +76,5 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: agent-machop
-  timeout: 5m
-  wait: false
+  timeout: 30m
+  wait: true
