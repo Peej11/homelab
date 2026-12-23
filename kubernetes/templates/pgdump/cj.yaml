@@ -1,0 +1,115 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ${PGDUMP_CLUSTER}-pgdump
+spec:
+  schedule: "${PGDUMP_SCHEDULE}"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: ${PGDUMP_CLUSTER}-pgdump
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: pg-dump
+              image: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie@sha256:42708a75345b7a48fdd9257b071830783a97fd228529196b6313187a7198e185
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  pg_dump --format=custom --compress=0 --no-owner --file=/dump/${PGDUMP_CLUSTER}.dump
+                  ls -l /dump
+              env:
+                - name: PGHOST
+                  value: ${PGDUMP_CLUSTER}-ro
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: ${PGDUMP_CLUSTER}-app
+                      key: dbname
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: ${PGDUMP_CLUSTER}-app
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: ${PGDUMP_CLUSTER}-app
+                      key: password
+              volumeMounts:
+                - name: dump
+                  mountPath: /dump
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+          containers:
+            - name: restic
+              image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  restic cat config >/dev/null 2>&1 || restic init
+                  restic backup --host ${PGDUMP_CLUSTER} /dump
+                  restic forget --host ${PGDUMP_CLUSTER} --keep-daily 14 --keep-weekly 4 --keep-monthly 6 --prune
+              envFrom:
+                - secretRef:
+                    name: ${PGDUMP_CLUSTER}-pgdump
+              env:
+                - name: RESTIC_CACHE_DIR
+                  value: /cache
+              volumeMounts:
+                - name: dump
+                  mountPath: /dump
+                  readOnly: true
+                - name: cache
+                  mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+          volumes:
+            - name: dump
+              emptyDir: {}
+            - name: cache
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}

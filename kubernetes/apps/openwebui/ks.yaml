@@ -116,3 +116,39 @@ spec:
   targetNamespace: openwebui
   timeout: 5m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app openwebui-pgdump
+  namespace: openwebui
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace openwebui
+spec:
+  dependsOn:
+    - name: openwebui-db
+      namespace: openwebui
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/pgdump
+  postBuild:
+    substitute:
+      PGDUMP_NAMESPACE: openwebui
+      PGDUMP_CLUSTER: openwebui
+      PGDUMP_SCHEDULE: "15 2 * * *"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: openwebui
+  timeout: 5m
+  wait: false

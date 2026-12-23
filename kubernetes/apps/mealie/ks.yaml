@@ -115,3 +115,39 @@ spec:
   targetNamespace: mealie
   timeout: 5m
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app mealie-pgdump
+  namespace: mealie
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace mealie
+spec:
+  dependsOn:
+    - name: mealie-db
+      namespace: mealie
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/pgdump
+  postBuild:
+    substitute:
+      PGDUMP_NAMESPACE: mealie
+      PGDUMP_CLUSTER: mealie
+      PGDUMP_SCHEDULE: "10 2 * * *"
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: mealie
+  timeout: 5m
+  wait: false

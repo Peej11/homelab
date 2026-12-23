@@ -202,6 +202,8 @@ VolSync asynchronously replicates Kubernetes persistent volumes between clusters
 
 This install backs up app data PVCs nightly to Backblaze B2 with restic. Restic encrypts everything client-side, so B2 only ever holds ciphertext. Each PVC gets a `<pvc>-volsync` Flux Kustomization next to its app, which renders the shared template in [`kubernetes/templates/volsync`](../templates/volsync) into a ReplicationSource, a repository Secret and a NetworkPolicy that lets the mover reach B2. Each PVC has its own restic repository under `<namespace>/<pvc>` in the bucket. Credentials come from `volsync-secrets`, which Reflector copies into each namespace that has backups. The mover runs as the UID that owns the data.
 
+CloudNativePG databases are backed up separately, because a copy of a running database's files isn't consistent. Each cluster gets a `<cluster>-pgdump` Flux Kustomization that renders [`kubernetes/templates/pgdump`](../templates/pgdump) into a nightly CronJob. It runs `pg_dump` against the cluster's read-only service and backs the dump up with restic to the same bucket, under `<namespace>/<cluster>-pg`.
+
 ### [Wiki.js](https://github.com/Requarks/wiki)
 A modern, lightweight, and powerful wiki app built on NodeJS. This install is the D&D campaign wiki, backed by its own CloudNativePG cluster.
 
