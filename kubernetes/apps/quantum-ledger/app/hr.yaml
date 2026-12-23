@@ -26,6 +26,7 @@ spec:
               SERVER_PORT: "3100"
               DATA_DIR: /app/data
               DATA_RETENTION_DAYS: "90"
+              TRUST_PROXY: 10.42.0.0/16
               NODE_OPTIONS: --no-network-family-autoselection --dns-result-order=ipv4first
             envFrom:
               - secretRef:
