@@ -4,6 +4,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: zwave-data
   namespace: homeassistant
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
     - ReadWriteMany
@@ -17,6 +19,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: hass-config
   namespace: homeassistant
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
     - ReadWriteMany

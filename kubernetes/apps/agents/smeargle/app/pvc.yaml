@@ -4,6 +4,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: smeargle-data
   namespace: agent-smeargle
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
     - ReadWriteMany
