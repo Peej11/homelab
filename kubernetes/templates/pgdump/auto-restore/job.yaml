@@ -1,0 +1,147 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${PGDUMP_CLUSTER}-pg-autorestore
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ${PGDUMP_CLUSTER}-pgdump
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        fsGroup: 26
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: check-db
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              tables=$$(psql "$$PGURI" -Atc "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
+              if [ "$$tables" -gt 0 ]; then
+                echo "database already has $$tables tables, skipping restore"
+                touch /restore/skip
+              else
+                echo "database is empty"
+              fi
+          env:
+            - name: PGURI
+              valueFrom:
+                secretKeyRef:
+                  name: ${PGDUMP_CLUSTER}-app
+                  key: uri
+          volumeMounts:
+            - name: restore
+              mountPath: /restore
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+        - name: restic-dump
+          image: docker.io/restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ -f /restore/skip ]; then exit 0; fi
+              set +e
+              restic cat config > /dev/null
+              rc=$$?
+              set -e
+              if [ "$$rc" -eq 10 ]; then
+                echo "no backup repository yet, starting with an empty database"
+                touch /restore/skip
+                exit 0
+              fi
+              if [ "$$rc" -ne 0 ]; then
+                echo "cannot open the backup repository (restic exit $$rc), refusing to continue"
+                exit 1
+              fi
+              if ! restic snapshots --host ${PGDUMP_RESTORE_HOST:=${PGDUMP_CLUSTER}} --json | grep -q '"id"'; then
+                echo "no snapshots for host ${PGDUMP_RESTORE_HOST:=${PGDUMP_CLUSTER}}, starting with an empty database"
+                touch /restore/skip
+                exit 0
+              fi
+              restic snapshots --host ${PGDUMP_RESTORE_HOST:=${PGDUMP_CLUSTER}} --latest 1
+              restic dump --host ${PGDUMP_RESTORE_HOST:=${PGDUMP_CLUSTER}} latest /dump/${PGDUMP_RESTORE_HOST:=${PGDUMP_CLUSTER}}.dump > /restore/db.dump
+              ls -l /restore
+          envFrom:
+            - secretRef:
+                name: ${PGDUMP_CLUSTER}-pgrestore
+          env:
+            - name: RESTIC_CACHE_DIR
+              value: /cache
+          volumeMounts:
+            - name: restore
+              mountPath: /restore
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: pg-restore
+          image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c3c5892ccc22ed7767e3ba27dedfe6befe460d4b2a8aaa4b0371c1041b2dc701
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ -f /restore/skip ]; then echo "nothing to restore"; exit 0; fi
+              pg_restore --no-owner --single-transaction --exit-on-error --dbname="$$PGURI" /restore/db.dump
+              echo "restore finished"
+          env:
+            - name: PGURI
+              valueFrom:
+                secretKeyRef:
+                  name: ${PGDUMP_CLUSTER}-app
+                  key: uri
+          volumeMounts:
+            - name: restore
+              mountPath: /restore
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: restore
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

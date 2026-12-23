@@ -50,3 +50,17 @@ The Job carries the `<cluster>-pgdump` label, so the existing pgdump NetworkPoli
 ### Into a scratch cluster (restore test)
 
 Create a one-instance `Cluster` with `bootstrap.initdb` using the same database and owner names as the source, and `inheritedMetadata.labels` so a temporary NetworkPolicy can match it. The namespaces are default-deny and the existing policies only cover the real cluster, so add an allow-all policy for that label and give the Job's pod the same label. Then set `PGDUMP_TARGET_CLUSTER` to the scratch cluster's name.
+
+## Automatic restore
+
+The `auto-restore` component adds a `<cluster>-pg-autorestore` Job that fills a new database from the latest dump. It's guarded, so it's safe to leave in place:
+
+- The database already has tables: it does nothing.
+- The repository doesn't exist yet (restic exit code 10) or has no snapshots for the host: it does nothing, and the app starts with an empty database.
+- The repository can't be opened for any other reason, such as bad credentials or B2 being unreachable: it fails, and the app stays blocked rather than starting empty.
+
+It restores as the `<cluster>-app` user with `--no-owner`, so everything ends up owned by the app's database owner.
+
+- Backup and restore: keep `path: ./kubernetes/templates/pgdump`, add `components: [./auto-restore]`, `force: true` (Jobs are immutable) and `wait: true`, and make the app's Kustomization depend on it. Never put `force: true` on the `-db` Kustomization; forcing a CNPG Cluster deletes its volumes.
+- Restore only (test installs and clones): `path: ./kubernetes/templates/pgdump/restore-only`.
+- `PGDUMP_RESTORE_PATH` reads another cluster's repository, for example `mealie/mealie-pg`, and `PGDUMP_RESTORE_HOST` its restic host if the cluster name differs. Both default to this cluster's own.

@@ -32,3 +32,12 @@ The `VOLSYNC_B2_*` and `VOLSYNC_RESTIC_PASSWORD` values come from the `volsync-s
 3. Wait for `.status.latestMoverStatus.result` to be `Successful`, then delete the ReplicationDestination and scale the app back up.
 
 To restore an older snapshot, add `restoreAsOf` or `previous` under `spec.restic`.
+
+## Automatic restore
+
+The `auto-restore` component makes a PVC restore itself from B2 when it's created. It adds the PVC itself, with a `dataSourceRef` to a `<pvc>-dst` ReplicationDestination that restores the latest snapshot once, plus a `<pvc>-volsync-restore` Secret for the repository it reads. The PVC carries `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent`, so Flux creates it and never patches it: an existing PVC is left alone. An empty repository gives an empty volume.
+
+- Backup and restore: keep `path: ./kubernetes/templates/volsync`, add `components: [./auto-restore]` and `VOLSYNC_CAPACITY`, set `wait: true`, and make the app's Kustomization depend on this one instead of the reverse.
+- Restore only, with no backups of its own (test installs and clones): `path: ./kubernetes/templates/volsync/restore-only`.
+- `VOLSYNC_RESTORE_PATH` reads another app's repository, for example `mealie/mealie`. It defaults to the PVC's own.
+- `VOLSYNC_ACCESSMODE` and `VOLSYNC_STORAGECLASS` default to `ReadWriteMany` and `rook-cephfs`.

@@ -7,7 +7,7 @@ spec:
   trigger:
     manual: restore-once
   restic:
-    repository: ${VOLSYNC_PVC}-volsync
+    repository: ${VOLSYNC_PVC}-volsync-restore
     copyMethod: Snapshot
     volumeSnapshotClassName: ${VOLSYNC_SNAPSHOTCLASS:=rook-ceph-cephfs-snapclass}
     storageClassName: ${VOLSYNC_STORAGECLASS:=rook-cephfs}

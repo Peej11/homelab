@@ -4,3 +4,4 @@ kind: Component
 resources:
   - ./pvc.yaml
   - ./replicationdestination.yaml
+  - ./secret.yaml
