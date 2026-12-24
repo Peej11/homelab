@@ -1,0 +1,70 @@
+---
+name: Quantum Ledger update notice
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["kubernetes/apps/quantum-ledger/app/hr.yaml"]
+  # Manual run: posts the current version, to test the webhook
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quantum-ledger-notify
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Wait for the new version, then post to Discord
+        env:
+          FILE: kubernetes/apps/quantum-ledger/app/hr.yaml
+          BEFORE: ${{ github.event.before }}
+          COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+          SERVER_URL: ${{ secrets.QUANTUM_LEDGER_URL }}
+          WEBHOOK_URL: ${{ secrets.QUANTUM_LEDGER_DISCORD_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          query='.spec.values.controllers."quantum-org-server".containers.app.image.tag'
+          version() { yq -r "$query" | cut -d@ -f1; }
+
+          new=$(version < "$FILE")
+          if [[ ! "$new" =~ ^v?[0-9]+(\.[0-9]+)+ ]]; then
+            echo "Unexpected version: $new"; exit 1
+          fi
+
+          since=0
+          if [[ -n "$BEFORE" ]]; then
+            old=$(git show "$BEFORE:$FILE" | version)
+            if [[ "$old" == "$new" ]]; then
+              echo "Version is still $new, nothing to post"; exit 0
+            fi
+            since=$(date -d "$COMMIT_TIME" +%s)
+          fi
+
+          # The server is live once it is healthy and started after the commit
+          live=false
+          for _ in $(seq 80); do
+            up=$(curl -fsS --max-time 10 "$SERVER_URL/api/health" | jq -r 'select(.ok) | .uptimeSeconds') || up=""
+            if [[ "$up" =~ ^[0-9]+$ ]] && (( $(date +%s) - up >= since )); then
+              live=true; break
+            fi
+            sleep "${POLL_SECONDS:-15}"
+          done
+          if [[ "$live" != true ]]; then
+            echo "The server did not come up on $new in time, not posting"; exit 1
+          fi
+
+          jq -n --arg v "${new#v}" '{
+            content: "**Quantum Ledger has been updated to \($v)**\nWhat is new: <https://github.com/ghostncoffee/quantum-ledger/releases/tag/v\($v)>",
+            allowed_mentions: {parse: []}
+          }' | curl -fsS -H "Content-Type: application/json" --data-binary @- "$WEBHOOK_URL"
