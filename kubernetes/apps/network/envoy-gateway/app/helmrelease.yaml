@@ -11,6 +11,18 @@ spec:
   values:
     global:
       imageRegistry: mirror.gcr.io
+    deployment:
+      replicas: 2
+      pod:
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: gateway-helm
+    podDisruptionBudget:
+      minAvailable: 1
     config:
       envoyGateway:
         provider:
