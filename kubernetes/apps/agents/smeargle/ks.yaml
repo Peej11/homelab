@@ -64,7 +64,6 @@ spec:
     substitute:
       VOLSYNC_NAMESPACE: agent-smeargle
       VOLSYNC_PVC: smeargle-data
-      VOLSYNC_RESTORE_PATH: agent-hermes/hermes-data
       VOLSYNC_SCHEDULE: "20 9 * * *"
       VOLSYNC_UID: "10000"
       VOLSYNC_GID: "10000"
