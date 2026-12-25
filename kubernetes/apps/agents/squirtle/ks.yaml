@@ -1,0 +1,84 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app squirtle-app
+  namespace: agent-squirtle
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-squirtle
+spec:
+  dependsOn:
+    - name: cluster-apps
+      namespace: flux-system
+    - name: github-ro
+      namespace: toolhive-system
+    - name: squirtle-data-volsync
+      namespace: agent-squirtle
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/apps/agents/squirtle/app
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  timeout: 10m
+  wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app squirtle-data-volsync
+  namespace: agent-squirtle
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-squirtle
+spec:
+  dependsOn:
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-squirtle
+      VOLSYNC_PVC: squirtle-data
+      VOLSYNC_SCHEDULE: "16 9 * * *"
+      VOLSYNC_UID: "10000"
+      VOLSYNC_GID: "10000"
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_CACHE_CAPACITY: 2Gi
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-squirtle
+  timeout: 30m
+  wait: true
