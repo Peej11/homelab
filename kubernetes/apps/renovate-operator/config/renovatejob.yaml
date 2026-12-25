@@ -23,7 +23,7 @@ spec:
     appIdSecretKey: APP_ID
     installationIdSecretKey: INSTALL_ID
     pemSecretKey: PEM
-  image: ghcr.io/renovatebot/renovate:45.51.2@sha256:a203d6f9232bdc1a6cc3a5294f23ee05e8b4a69b3cad8133b3d7974a18f1fa5f
+  image: ghcr.io/renovatebot/renovate:45.51.3@sha256:076da48788ecb91a399721106282a453fbf6d4b1013730e3f88ed3bcf1a6f27e
   metadata:
     labels:
       app.kubernetes.io/name: renovate-job
