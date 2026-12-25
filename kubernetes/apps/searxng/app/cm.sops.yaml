@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searxng
+  namespace: searxng
+data:
+  settings.yml: ENC[AES256_GCM,data:LEhg5vx2X8nV7sqGTjZWSFCrl3qiyYGxFS3xF3LvxZclcrhkayxys6VTcfjiqL+QNJhLIEQI5u97vJ1519vWTudDGk6Of2JM+j09NlW8g1emo0KRaI5/lzrhDygjLEcRK9JHKY1JXnigUkdlZkCfYqknHZcuJx7cjGkJhIxX6K67ZoOKZZaj+7uxZpu0G7L7XlNSd5+iGRA5KM2Ql6h4kvitFDkbnvKv/mJPzgP6fwxyQcn6//KzZ9b1OtvqDsuTQUNqVbhYh/Ni0oLyEsMnZBi3oDqyGY3EEsZCeA+5NW9JPn35nEKyOzpyBdM6Y3+s/L4iPy8bX0kHl7fuZpxhdQZeK2MyJJ10pTUJk0rza6U5MOn/ur7Vowy5t9jATn293fYSSNonNchQ+EmT4bbvB2pglIYN2d4NQluJ0rR4RHgNjlLgOPHEPKkeJdPr89EW/DyBV/6ocor9YZoDBTApCOcnZHWYfpcfKinHoAVmZAaTZJ0C83O7KqQyF9LAfeGVm2aCSumsmpe6uX+cHaEsYPTlJTpMQSKDE83gLF5f8E+3XxVYx/JD5KVnLPDkHo1Bok4Olkauh7ySJY9HvxoitgsPVxwPZZ/c4TR9rPMOM4F7Gji4VQzVMijqMOg=,iv:jy7mj5q9LTuvx7jzUL4XnGkaSFb1S2cNV/M2cpqHcgI=,tag:YAS9/4RW+icQc766Gnwryw==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBBc3p6aGVMTW5TL0hSVUpx
+        RHBBUzd5cFV2UHFQWGxERGJtYW1VREZ2S1cwCktSNUZqVjZsWUF1ejg2LzZXcGxL
+        b3NKMms3dEJlVkphcDJ5UllYQnpZcG8KLS0tIDlVWjM3RFlKeWxUalN2cUgwdUFX
+        L1VDb0ZSRFAzQ0FHL2NjVmQzQ1VCT1kK5mzNrxi+7YqH2ar/X33aLyrgjOeZThf5
+        UPhN2qpTMiF+trUomLhfDWuE/KTpmOg67noNAUs9KIzzHQ0QBjxCbA==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age15zy2kyfe33wlart8c6e67vlnjls8ktwaf9fkg2plg5nh7xq6kdvq6e6t9v
+  encrypted_regex: ^(data|stringData|binaryData)$
+  lastmodified: "2026-12-25T14:21:48Z"
+  mac: ENC[AES256_GCM,data:xQr2MZD4FkY/4mkUetGe9DqnqfOxNBjGTodaI78SWYSRhK+XoSuOK9Vi9zq1xIo5VYR9cbKntemlv7Uu8AWxxTA9O2f6WjZu9E0dMjFzOW30H3VsimtUviSVOGvrVfZyVH0fo87tYSpoWf5+0Sb6wkXCVll0iZ0hG5b9zXSNaSU=,iv:IUNHq0RVqBwfM8dMuphHrXC2Pi3eHUXj1GD0mRDvTeI=,tag:e2KmKrRJDTbgVdLMUiSOVA==,type:str]
+  mac_only_encrypted: true
+  version: 3.13.3
