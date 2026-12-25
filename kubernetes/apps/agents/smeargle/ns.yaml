@@ -2,13 +2,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: agent-hermes
+  name: agent-smeargle
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny
-  namespace: agent-hermes
+  namespace: agent-smeargle
 spec:
   podSelector: {}
   policyTypes:
@@ -19,7 +19,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: allow-icmp
-  namespace: agent-hermes
+  namespace: agent-smeargle
 spec:
   endpointSelector: {}
   ingress:

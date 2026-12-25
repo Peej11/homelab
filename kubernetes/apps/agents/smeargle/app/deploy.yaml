@@ -2,8 +2,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: hermes
-  namespace: agent-hermes
+  name: smeargle
+  namespace: agent-smeargle
   annotations:
     reloader.stakater.com/auto: "true"
     kustomize.toolkit.fluxcd.io/substitute: disabled
@@ -14,11 +14,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: hermes
+      app.kubernetes.io/name: smeargle
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: hermes
+        app.kubernetes.io/name: smeargle
     spec:
       affinity:
         nodeAffinity:
@@ -54,7 +54,7 @@ spec:
             - name: DISCORD_ALLOWED_USERS
               valueFrom:
                 secretKeyRef:
-                  name: hermes
+                  name: smeargle
                   key: DISCORD_ALLOWED_USERS
           volumeMounts:
             - name: data
@@ -74,7 +74,7 @@ spec:
             capabilities:
               drop: ["ALL"]
       containers:
-        - name: hermes
+        - name: smeargle
           image: docker.io/nousresearch/hermes-agent:v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
           imagePullPolicy: IfNotPresent
           args: ["gateway", "run"]
@@ -89,7 +89,7 @@ spec:
               value: http://searxng.searxng.svc.cluster.local:8080
           envFrom:
             - secretRef:
-                name: hermes
+                name: smeargle
           volumeMounts:
             - name: data
               mountPath: /opt/data
@@ -122,10 +122,10 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: hermes-data
+            claimName: smeargle-data
         - name: template
           configMap:
-            name: hermes-config
+            name: smeargle-config
         - name: run
           emptyDir:
             medium: Memory

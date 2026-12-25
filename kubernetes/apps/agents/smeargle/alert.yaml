@@ -3,7 +3,7 @@ apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Provider
 metadata:
   name: discord
-  namespace: agent-hermes
+  namespace: agent-smeargle
 spec:
   type: discord
   secretRef:
@@ -12,11 +12,11 @@ spec:
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
 metadata:
-  name: hermes-app-alert
-  namespace: agent-hermes
+  name: smeargle-app-alert
+  namespace: agent-smeargle
 spec:
   eventMetadata:
-    summary: "Hermes Agent"
+    summary: "Smeargle Agent"
   providerRef:
     name: discord
   eventSeverity: info
@@ -24,5 +24,5 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'hermes-app'
-      namespace: agent-hermes
+      name: 'smeargle-app'
+      namespace: agent-smeargle

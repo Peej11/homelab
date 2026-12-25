@@ -2,12 +2,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-hermes
-  namespace: agent-hermes
+  name: allow-smeargle
+  namespace: agent-smeargle
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: hermes
+      app.kubernetes.io/name: smeargle
   policyTypes:
     - Ingress
     - Egress

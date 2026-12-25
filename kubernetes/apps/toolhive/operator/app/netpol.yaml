@@ -157,12 +157,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: smeargle
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: agent-hermes
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: hermes
       ports:
         - protocol: TCP
           port: 8080
@@ -255,12 +249,6 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: smeargle
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: agent-hermes
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: hermes
       ports:
         - protocol: TCP
           port: 8080
