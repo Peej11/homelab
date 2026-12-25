@@ -1,0 +1,86 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hermes-app
+  namespace: agent-hermes
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-hermes
+spec:
+  dependsOn:
+    - name: cluster-apps
+      namespace: flux-system
+    - name: github-smeargle
+      namespace: toolhive-system
+    - name: kube-ro
+      namespace: toolhive-system
+    - name: hermes-data-volsync
+      namespace: agent-hermes
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/apps/agents/hermes/app
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  timeout: 10m
+  wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hermes-data-volsync
+  namespace: agent-hermes
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-hermes
+spec:
+  dependsOn:
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-hermes
+      VOLSYNC_PVC: hermes-data
+      VOLSYNC_SCHEDULE: "20 9 * * *"
+      VOLSYNC_UID: "10000"
+      VOLSYNC_GID: "10000"
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_CACHE_CAPACITY: 2Gi
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-hermes
+  timeout: 30m
+  wait: true
