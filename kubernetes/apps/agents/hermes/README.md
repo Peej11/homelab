@@ -24,7 +24,7 @@
 
 ## Usage
 
-- In DMs it answers every message. In server channels it answers only when mentioned, unless `DISCORD_REQUIRE_MENTION=false` is set.
+- In DMs it answers every message. In server channels it answers every message too (`discord.require_mention: false`), so limit which channels it can see with Discord permissions.
 - Run CLI commands inside the pod with `kubectl -n agent-hermes exec -it deploy/hermes -- hermes <command>`, for example `hermes doctor`, `hermes memory status` or `hermes sessions list`.
 
 ## Scheduled review
