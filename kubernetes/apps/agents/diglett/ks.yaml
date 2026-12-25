@@ -17,7 +17,7 @@ spec:
       namespace: toolhive-system
     - name: prometheus
       namespace: toolhive-system
-    - name: diglett-data-volsync
+    - name: diglett-hermes-data-volsync
       namespace: agent-diglett
   decryption:
     provider: sops
@@ -70,6 +70,51 @@ spec:
       VOLSYNC_UID: "65532"
       VOLSYNC_GID: "65532"
       VOLSYNC_CAPACITY: 1Gi
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-diglett
+  timeout: 30m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app diglett-hermes-data-volsync
+  namespace: agent-diglett
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-diglett
+spec:
+  dependsOn:
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-diglett
+      VOLSYNC_PVC: diglett-hermes-data
+      VOLSYNC_SCHEDULE: "28 9 * * *"
+      VOLSYNC_UID: "10000"
+      VOLSYNC_GID: "10000"
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_CACHE_CAPACITY: 2Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret

@@ -33,33 +33,32 @@ spec:
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 65532
-        runAsGroup: 65532
-        fsGroup: 65532
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       initContainers:
         - name: render-config
-          image: docker.io/sipeed/picoclaw:v0.3.1@sha256:d26d304b266997690e8ab9c1ad8b04ec8862326874c1568bad12bdf22f1dd246
+          image: docker.io/nousresearch/hermes-agent:v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
             - -ec
             - |
-              mkdir -p /data/.picoclaw/workspace
               umask 077
-              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/config.json > /data/.picoclaw/config.json
-              sed -e "s|__DISCORD_USER_ID__|${DISCORD_USER_ID}|" /template/AGENT.md > /data/.picoclaw/workspace/AGENT.md
+              cp /template/config.yaml /opt/data/config.yaml
+              sed -e "s|__DISCORD_USER_ID__|${DISCORD_ALLOWED_USERS}|" /template/SOUL.md > /opt/data/SOUL.md
           env:
-            - name: DISCORD_USER_ID
+            - name: DISCORD_ALLOWED_USERS
               valueFrom:
                 secretKeyRef:
                   name: diglett
                   key: DISCORD_USER_ID
           volumeMounts:
             - name: data
-              mountPath: /data
+              mountPath: /opt/data
             - name: template
               mountPath: /template
               readOnly: true
@@ -75,30 +74,48 @@ spec:
             capabilities:
               drop: ["ALL"]
       containers:
-        - name: picoclaw
-          image: docker.io/sipeed/picoclaw:v0.3.1@sha256:d26d304b266997690e8ab9c1ad8b04ec8862326874c1568bad12bdf22f1dd246
+        - name: diglett
+          image: docker.io/nousresearch/hermes-agent:v1.1.1@sha256:ddd4943cdf27b97202d3d045490bc4413cddfffd7d91ba7b04f06964b977ec6f
           imagePullPolicy: IfNotPresent
+          args: ["gateway", "run"]
           env:
-            - name: HOME
-              value: /data
             - name: TZ
               value: America/Chicago
-            - name: PICOCLAW_CHANNELS_DISCORD_TOKEN
+            - name: S6_READ_ONLY_ROOT
+              value: "1"
+            - name: API_SERVER_ENABLED
+              value: "true"
+            - name: SEARXNG_URL
+              value: http://searxng.searxng.svc.cluster.local:8080
+            - name: DISCORD_BOT_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: diglett
                   key: DISCORD_TOKEN
+            - name: DISCORD_ALLOWED_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: diglett
+                  key: DISCORD_USER_ID
+            - name: DISCORD_HOME_CHANNEL
+              valueFrom:
+                secretKeyRef:
+                  name: diglett
+                  key: DISCORD_HOME_CHANNEL
+                  optional: true
           volumeMounts:
             - name: data
-              mountPath: /data
+              mountPath: /opt/data
+            - name: run
+              mountPath: /run
             - name: tmp
               mountPath: /tmp
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 200m
+              memory: 2Gi
             limits:
-              memory: 256Mi
+              memory: 2Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -106,20 +123,25 @@ spec:
               drop: ["ALL"]
           startupProbe:
             exec:
-              command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18790/health"]
-            periodSeconds: 5
-            failureThreshold: 24
+              command: ["/opt/hermes/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8642/health', timeout=4)"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           livenessProbe:
             exec:
-              command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18790/health"]
+              command: ["/opt/hermes/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8642/health', timeout=4)"]
             periodSeconds: 30
             timeoutSeconds: 5
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: diglett-data
+            claimName: diglett-hermes-data
         - name: template
           configMap:
             name: diglett-config
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
         - name: tmp
           emptyDir: {}

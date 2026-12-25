@@ -1,6 +1,6 @@
 # Diglett
 
-PicoClaw agent on Discord, backed by the llmkube router and the ToolHive `kube-ro`, `github-ro` and `prometheus` MCP servers.
+Read-only troubleshooting agent on Discord, built on [Hermes Agent](https://github.com/NousResearch/hermes-agent) and backed by the llmkube router and the ToolHive `kube-ro`, `github-ro` and `prometheus` MCP servers.
 
 ## Discord bot setup
 
@@ -9,7 +9,7 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 1. Go to discord.com/developers/applications, click **New Application** and name it "Diglett".
 2. On the **Bot** tab, click **Reset Token** and copy the token. It becomes `DISCORD_TOKEN`.
 3. Still on **Bot**, enable the **Message Content Intent** and **Server Members Intent** under Privileged Gateway Intents. Leave **Requires OAuth2 Code Grant** off.
-4. In **OAuth2 → URL Generator**, select only the `bot` scope, and the permissions View Channels, Send Messages and Read Message History. No redirect URI is needed. Open the generated URL and invite the bot to your server.
+4. In **OAuth2 → URL Generator**, select the `bot` and `applications.commands` scopes, and the permissions View Channels, Send Messages, Send Messages in Threads and Read Message History. No redirect URI is needed. Open the generated URL and invite the bot to your server.
 5. In Discord, turn on Developer Mode, right-click your own avatar and choose **Copy User ID**. It becomes `DISCORD_USER_ID`. The bot ignores everyone else.
 
 ## Secret
@@ -19,18 +19,21 @@ A channel webhook won't work: it can only post, not read. Diglett needs a bot.
 - `DISCORD_TOKEN`: the bot token, without a `Bot ` prefix.
 - `DISCORD_USER_ID`: your own Discord user ID, quoted.
 
-## How config works
+`DISCORD_HOME_CHANNEL` is optional: the channel for proactive messages. The Deployment maps the two required keys to the names Hermes expects.
 
-`app/cm.sops.yaml` is a template, encrypted with sops. On every pod start an init container fills in `__DISCORD_USER_ID__` from the Secret and writes the result to `/data/.picoclaw/config.json` on the PVC. It does the same for `AGENT.md`, which holds Diglett's purpose, tool routing and memory rules, and copies it into the workspace, so instruction changes go through git. `memory/MEMORY.md` stays writable on the PVC. Diglett holds no GitHub credential: the ToolHive `github-ro` MCP server authenticates as a read-only GitHub App. The placeholders aren't written as `${...}` because Flux postBuild substitution would expand those. The Discord token reaches PicoClaw through `PICOCLAW_CHANNELS_DISCORD_TOKEN`. Reloader restarts the pod when the ConfigMap or Secret changes.
+## How it runs
+
+Same as [Smeargle](../smeargle/README.md#how-it-runs): UID 10000, read-only root, `config.yaml` and `SOUL.md` rendered from `app/cm.sops.yaml` on every start. State is on the `diglett-hermes-data` PVC (RBD, for SQLite). `SOUL.md` holds the purpose, tool routing and memory rules that were in PicoClaw's `AGENT.md`.
+
+`diglett-data` is the old PicoClaw volume, kept for rollback.
 
 ## Usage
 
-- Diglett answers every message you send in a channel it can see (`mention_only` is off), and in DMs. To keep it to one channel, turn off **View Channels** on the Diglett role and allow it only in that channel's permissions.
-- Commands are plain text messages starting with `!` or `/`, not Discord slash commands. `!` avoids Discord's slash-command picker.
-  - `!list models` and `!switch model to <name>` change the model. Every model goes through the router. One that isn't loaded swaps onto the GPU on the first request, which can take a few minutes, so `request_timeout` is 900s.
-  - `!clear` resets the conversation history.
-- **Web search** uses the self-hosted SearXNG in the `searxng` namespace. Sogou and DuckDuckGo, which PicoClaw enables or falls back to by default, are turned off explicitly. `web_fetch` is off, so Diglett sees search snippets but doesn't open pages.
-- **Cron**: ask things like "every weekday at 8am, check for failed pods and Flux errors and post a summary". Each job runs as a prompt through the agent and posts back to the channel it was created in. Shell-command jobs are blocked: `exec` is off and `allow_command` is false. A job that fires while another model holds the GPU swaps Muse back in.
+- It answers every message in a channel it can see, and in DMs. Limit its channels with Discord permissions.
+- `/new` starts a fresh conversation. `/model` shows or switches the model. A switch lasts until the pod restarts.
+- If Diglett says an MCP server isn't connected, restart it: `kubectl -n agent-diglett rollout restart deploy/diglett`.
+- **Web search** uses SearXNG only. It sees snippets and can't open pages.
+- **Cron:** create jobs that need the cluster from the CLI, so they get the MCP servers: `kubectl -n agent-diglett exec -it deploy/diglett -- hermes cron create "0 8 * * 1-5" '<prompt>' --timezone America/Chicago --deliver discord:<channel ID>`. A job Diglett creates itself in chat gets no MCP servers unless it names them.
 
 ## Smoke test
 
