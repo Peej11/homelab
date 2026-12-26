@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/ghostncoffee/quantum-org-server
-              tag: 2.2.0@sha256:e42346377b83b03b1a8a5460cd538c3a8b56719df0b40855b4ae41e73bd8655e
+              tag: 2.2.1@sha256:7dd404bdbfd07322bd35ce5d15e88e170b61983ca3942a0d2e368618d4f42442
               pullPolicy: IfNotPresent
             env:
               SERVER_PORT: "3100"
