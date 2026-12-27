@@ -1,4 +1,3 @@
----
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
@@ -23,7 +22,7 @@ spec:
   speculativeDecoding:
     type: draft-dflash
     draftModel: dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
-    nDraftMax: 3
+    nDraftMax: 15
   extraArgs:
     - --alias
     - muse-glimmer-1.5-30b
