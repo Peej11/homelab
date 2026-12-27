@@ -13,6 +13,8 @@ spec:
       namespace: flux-system
     - name: github-ro
       namespace: toolhive-system
+    - name: github-squirtle
+      namespace: toolhive-system
     - name: squirtle-data-volsync
       namespace: agent-squirtle
   decryption:
