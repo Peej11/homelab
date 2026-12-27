@@ -1,3 +1,4 @@
+---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: Model
 metadata:
