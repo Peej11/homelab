@@ -5,7 +5,7 @@ General-purpose assistant on Discord, built on [Hermes Agent](https://github.com
 ## Permissions
 
 - **GitHub:** read-only, through `github-ro`. It can read what that GitHub App can read.
-- **Pull requests:** through `github-squirtle`, which authenticates as the `peej-squirtle` GitHub App (PRs show as `peej-squirtle[bot]`). Its tool allowlist covers reading files and PRs, creating branches, committing files and opening, editing and commenting on PRs. It has no merge or review tools, and the `Main - Require PR` ruleset blocks direct pushes to `main`. The App is installed on `Peej11/homelab` only, with Contents and Pull requests read/write.
+- **Pull requests:** through `github-squirtle`, which authenticates as the `peej-squirtle` GitHub App (PRs show as `peej-squirtle[bot]`). Its tool allowlist covers reading files and PRs, creating branches, committing one file at a time and opening, editing and commenting on PRs. It has no merge or review tools, and the `Main - Require PR` ruleset blocks direct pushes to `main`. The App is installed on `Peej11/homelab` only, with Contents and Pull requests read/write.
 - **Web:** SearXNG search only. It sees snippets and can't open pages. Hermes' keyless fallback to third-party search providers is turned off.
 - **Cluster:** none. `allow-mcp-github-ro-squirtle` admits it to `github-ro` and `allow-mcp-github-squirtle-clients` to `github-squirtle`, not to `kube-ro` or `prometheus`.
 

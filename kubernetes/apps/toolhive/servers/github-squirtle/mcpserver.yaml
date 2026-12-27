@@ -10,7 +10,7 @@ spec:
   image: ghcr.io/github/github-mcp-server:v2.4.2@sha256:ee8e77d5aef64020a222d95900fc91064259dfd683b71db315c79a618d8eec97
   args:
     - stdio
-    - --tools=get_file_contents,get_repository_tree,list_branches,list_commits,get_commit,list_pull_requests,search_pull_requests,pull_request_read,create_branch,create_or_update_file,push_files,delete_file,create_pull_request,update_pull_request,add_issue_comment
+    - --tools=get_file_contents,get_repository_tree,list_branches,list_commits,get_commit,list_pull_requests,search_pull_requests,pull_request_read,create_branch,create_or_update_file,delete_file,create_pull_request,update_pull_request,add_issue_comment
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
