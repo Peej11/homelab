@@ -14,10 +14,16 @@ spec:
     llmkube-model: "true"
   contextSize: 131072
   parallelSlots: 1
+  reasoningBudget: 16384
+  reasoningBudgetMessage: "Reasoning budget reached. Answer now with what you have."
   flashAttention: true
   jinja: true
   cacheTypeK: q8_0
   cacheTypeV: q8_0
+  speculativeDecoding:
+    type: draft-dflash
+    draftModel: dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+    nDraftMax: 3
   extraArgs:
     - --alias
     - muse-glimmer-1.5-30b
