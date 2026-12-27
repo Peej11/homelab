@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: mealie-munchlax
 spec:
-  image: ghcr.io/timo-reymann/mealie-mcp-server:2.0.0@sha256:c9043880a0bfca8ca2b11184cb38e8724abc185353c79925f42db7b3d2952095
+  image: ghcr.io/timo-reymann/mealie-mcp-server:3.1.1@sha256:52495ce85cc73995d199460bbded189fa471cb21bd2cbcdabb51d922799ea0aa
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
