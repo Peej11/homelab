@@ -19,11 +19,18 @@ spec:
   jinja: true
   cacheTypeK: q8_0
   cacheTypeV: q8_0
+  metadataOverrides:
+    - glm4.block_count=int:16
+    - glm4.nextn_predict_layers=int:0
   extraArgs:
     - --alias
     - glm-ocr
     - --temp
     - "0"
+    - --cache-ram
+    - "0"
+    - --image-max-tokens
+    - "4096"
   affinity:
     nodeAffinity:
       preferredDuringSchedulingIgnoredDuringExecution:
