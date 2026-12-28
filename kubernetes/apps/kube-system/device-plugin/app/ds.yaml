@@ -38,8 +38,8 @@ spec:
                 - count: 4
                   paths:
                     - path: /dev/kfd
-                    - path: /dev/dri/renderD128
-                    - path: /dev/dri/card*
+                    - path: /dev/dri/by-path/pci-0000:be:00.0-render
+                      mountPath: /dev/dri/renderD128
           name: generic-device-plugin
           resources:
             requests:
