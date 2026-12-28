@@ -31,6 +31,23 @@ spec:
                 - count: 2
                   paths:
                     - path: /dev/serial/by-id/usb-Nabu_Casa_ZWA-2_80B54EE139C0-if00
+            - --device
+            - |
+              name: dri-render
+              groups:
+                - count: 4
+                  paths:
+                    - path: /dev/dri/by-path/pci-0000:be:00.0-render
+                      mountPath: /dev/dri/renderD128
+            - --device
+            - |
+              name: amd-rocm
+              groups:
+                - count: 4
+                  paths:
+                    - path: /dev/kfd
+                    - path: /dev/dri/by-path/pci-0000:be:00.0-render
+                      mountPath: /dev/dri/renderD128
           name: generic-device-plugin
           resources:
             requests:
