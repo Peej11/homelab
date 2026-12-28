@@ -8,7 +8,7 @@ Hermes agent for the household: recipes, meal plans and shopping lists in [Meali
 - The pod runs as UID 10000, with a read-only root filesystem. All Hermes state lives in `/opt/data`, on the `munchlax-hermes-data` PVC (RWO on `rook-cephbp`, so SQLite/WAL works). One replica, `Recreate` strategy.
 - VolSync backs up `/opt/data` daily via RBD snapshots and auto-restores into a fresh PVC. The old PicoClaw `munchlax-data` VolSync is still present for rollback until the migration is verified.
 - On every start, an init container copies `config.yaml` and `SOUL.md` from `app/cm.sops.yaml` into `/opt/data`, substituting `__DISCORD_USER_ID__` in `SOUL.md` from the secret. Config is rendered, not edited in the pod: `hermes config set` and `hermes memory setup` are overwritten on restart.
-- The main model runs on the llmkube router with a 128k context window. Web search is SearXNG. Hermes' own page reader (`web_extract`) is left out: only the `search` toolset is enabled, and the keyless fallback to third-party providers is off. Pages are read through `fetch-munchlax` instead. Auxiliary tasks default to the main model.
+- The main model runs on the llmkube router with a 128k context window. Web search is SearXNG. Hermes' own page reader (`web_extract`) is left out: only the `search` toolset is enabled, and the keyless fallback to third-party providers is off. Pages are read through `fetch-munchlax` instead. Images sent in Discord go to the main model as pixels (`agent.image_input_mode: native`), so it sees the packaging as well as the text. The `vision_analyze` tool is pointed at the `glm-ocr` router backend through `auxiliary.vision`, and SOUL.md tells Munchlax to call it for receipts, recipe cards and other dense text. Other auxiliary tasks default to the main model.
 - The API server is bound to the pod loopback only, for `/health` probes on port 8642. There is no Service and no HTTPRoute.
 - Secrets come from `app/secret.sops.yaml` via `envFrom`: `DISCORD_BOT_TOKEN`, `DISCORD_ALLOWED_USERS`, `DISCORD_HOME_CHANNEL`. Nothing is written to `/opt/data/.env`.
 - Discord toolsets: `clarify`, `cronjob`, `file`, `memory`, `search`, `session_search`, `skills`, `todo`, `vision`. Disabled: `terminal`, `browser`, `code_execution`, `connections`, `image_gen`, `tts`.
@@ -61,7 +61,8 @@ If something fails, ask Munchlax for details to get the failed step and the exac
 
 - "what's for dinner this week?" / "plan dinners for next week using chicken and rice"
 - "add the ingredients for lasagna to the shopping list"
-- "save this recipe: <link>"
+- "save this recipe: <link>" / a photo of a recipe card or cookbook page
+- a photo of a receipt or of what was bought: "add these to the pantry"
 - "we made the tacos last night, 5 stars"
 - "what's expiring in the next two weeks?" / "what's in the chest freezer?"
 - "we used the last of the ground beef" / "move two packs of chicken from the chest freezer to the fridge"
