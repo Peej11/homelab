@@ -8,6 +8,7 @@ spec:
   modelRef: qwen4-35b-a3b
   replicas: 1
   revisionHistoryLimit: 3
+  startupTimeout: 90m
   runtime: llamacpp
   image: ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.1.1@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
   mode: chat
