@@ -145,6 +145,24 @@ nodes:
           - network: "0.0.0.0/0"
             gateway: "10.211.50.1"
         mtu: 1500
+  - hostname: "wanda"
+    ipAddress: "10.211.50.17"
+    installDiskSelector:
+      serial: "G835281077"
+    machineSpec:
+      secureboot: true
+    talosImageURL: factory.talos.dev/metal-installer-secureboot/35e79978884a6e86259f258a1cc5e3b6d46f68e01a8b83cfa0e26d5cedeecd46
+    controlPlane: false
+    networkInterfaces:
+      - deviceSelector:
+          hardwareAddr: "38:05:25:31:a6:88"
+        dhcp: false
+        addresses:
+          - "10.211.50.17/27"
+        routes:
+          - network: "0.0.0.0/0"
+            gateway: "10.211.50.1"
+        mtu: 1500
 
 # Global patches
 patches:

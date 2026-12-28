@@ -6,3 +6,4 @@ kubernetes-hawkeye.yaml
 kubernetes-groot.yaml
 kubernetes-vision.yaml
 talosconfig
+kubernetes-wanda.yaml

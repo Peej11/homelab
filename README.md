@@ -26,16 +26,17 @@ _... managed with Flux, Renovate, and Github Actions_ 🤖
     </details>
 </h2>
 
-| System             | RAM  | Storage          | Role      | OS         |
-|--------------------|------|------------------|-----------|------------|
-| Raspberry Pi       | 8GB  | 128GB NVMe SSD   | Dashboard | FullPageOS |
-| Radxa Rock 5B      | 32GB | 1TB NVMe SSD     | Master    | Talos      |
-| Lenovo ThinkCentre | 32GB | 1TB NVMe SSD     | Master    | Talos      |
-| Lenovo ThinkCentre | 32GB | 1TB NVMe SSD     | Master    | Talos      |
-| Lenovo ThinkCentre | 32GB | 1TB NVMe SSD     | Worker    | Talos      |
-| Lenovo ThinkCentre | 32GB | 2TB NVMe SSD     | Worker    | Talos      |
-| Lenovo ThinkCentre | 32GB | 2TB NVMe SSD     | Worker    | Talos      |
-| AOOSTAR WTR MAX    | 64GB | 6x 16TB SATA HDD | Worker    | Talos      |
+| System               | RAM   | Storage          | Role      | OS         |
+|----------------------|-------|------------------|-----------|------------|
+| Raspberry Pi         | 8GB   | 128GB NVMe SSD   | Dashboard | FullPageOS |
+| Radxa Rock 5B        | 32GB  | 1TB NVMe SSD     | Master    | Talos      |
+| Lenovo ThinkCentre   | 32GB  | 1TB NVMe SSD     | Master    | Talos      |
+| Lenovo ThinkCentre   | 32GB  | 1TB NVMe SSD     | Master    | Talos      |
+| Lenovo ThinkCentre   | 32GB  | 1TB NVMe SSD     | Worker    | Talos      |
+| Lenovo ThinkCentre   | 32GB  | 2TB NVMe SSD     | Worker    | Talos      |
+| Lenovo ThinkCentre   | 32GB  | 2TB NVMe SSD     | Worker    | Talos      |
+| AOOSTAR WTR MAX      | 64GB  | 6x 16TB SATA HDD | Worker    | Talos      |
+| Minisforum MS-S1 Max | 128GB | 2TB NVMe SSD     | Worker    | Talos      |
 
 
 ## 📦 Storage

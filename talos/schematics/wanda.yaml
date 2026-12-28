@@ -1,0 +1,10 @@
+---
+customization:
+  extraKernelArgs:
+    - amd_iommu=off
+    - ttm.pages_limit=30408704
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/amd-ucode
+      - siderolabs/amdgpu
+      - siderolabs/realtek-firmware
