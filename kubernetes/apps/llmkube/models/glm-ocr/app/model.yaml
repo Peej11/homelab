@@ -13,8 +13,10 @@ spec:
   quantization: Q4_K_M
   refreshPolicy: IfNotPresent
   hardware:
-    accelerator: cuda
+    accelerator: rocm
     gpu:
       enabled: true
+      vendor: amd
+      runtime: rocm
       count: 1
       layers: -1
