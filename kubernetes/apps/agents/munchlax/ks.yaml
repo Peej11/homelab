@@ -15,7 +15,7 @@ spec:
       namespace: toolhive-system
     - name: grocy-munchlax
       namespace: toolhive-system
-    - name: munchlax-data-volsync
+    - name: munchlax-hermes-data-volsync
       namespace: agent-munchlax
   decryption:
     provider: sops
@@ -68,6 +68,51 @@ spec:
       VOLSYNC_UID: "65532"
       VOLSYNC_GID: "65532"
       VOLSYNC_CAPACITY: 1Gi
+    substituteFrom:
+      - name: volsync-secrets
+        kind: Secret
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: agent-munchlax
+  timeout: 30m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app munchlax-hermes-data-volsync
+  namespace: agent-munchlax
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace agent-munchlax
+spec:
+  dependsOn:
+    - name: volsync
+      namespace: volsync
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/templates/volsync
+  components:
+    - ./auto-restore
+  postBuild:
+    substitute:
+      VOLSYNC_NAMESPACE: agent-munchlax
+      VOLSYNC_PVC: munchlax-hermes-data
+      VOLSYNC_SCHEDULE: "24 9 * * *"
+      VOLSYNC_UID: "10000"
+      VOLSYNC_GID: "10000"
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_CACHE_CAPACITY: 2Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
