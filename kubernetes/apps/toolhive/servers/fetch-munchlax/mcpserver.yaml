@@ -1,0 +1,52 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: fetch-munchlax
+  namespace: toolhive
+  labels:
+    app.kubernetes.io/name: fetch-munchlax
+spec:
+  image: ghcr.io/stackloklabs/gofetch/server:2.0.1@sha256:d56aa500838435127d77b1123648460ca1086b795186d7afc621b1c3ae0dd18c
+  transport: streamable-http
+  proxyPort: 8080
+  mcpPort: 8080
+  args:
+    - --transport=streamable-http
+    - --port=8080
+    - --ignore-robots-txt
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      memory: "128Mi"
+  podTemplateSpec:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: mcp
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}

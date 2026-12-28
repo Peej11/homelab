@@ -6,7 +6,7 @@ Each agent gets its own subdirectory and its own namespace, `agent-<name>`. Agen
 |---|---|---|
 | [Diglett](./diglett) | Hermes Agent | Cluster and GitHub troubleshooting |
 | [Machop](./machop) | PicoClaw | Personal trainer: training phase, workout log and body goals |
-| [Munchlax](./munchlax) | PicoClaw | Household meal planning, shopping lists and recipes in Mealie |
+| [Munchlax](./munchlax) | Hermes Agent | Household meal planning, shopping lists and recipes in Mealie |
 | [Squirtle](./squirtle) | Hermes Agent | General questions, web search, read-only GitHub and homelab PRs |
 | [Smeargle](./smeargle) | Hermes Agent | Reviews Renovate PRs and posts a verdict comment |
 
