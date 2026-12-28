@@ -32,7 +32,7 @@ spec:
     - "4096"
   resources:
     cpu: "1"
-    memory: 2Gi
+    memory: 4Gi
     gpu: 1
   endpoint:
     type: ClusterIP
