@@ -37,14 +37,6 @@ spec:
               groups:
                 - count: 4
                   paths:
-                    - path: /dev/dri/by-path/pci-0000:be:00.0-render
-                      mountPath: /dev/dri/renderD128
-            - --device
-            - |
-              name: amd-rocm
-              groups:
-                - count: 4
-                  paths:
                     - path: /dev/kfd
                     - path: /dev/dri/by-path/pci-0000:be:00.0-render
                       mountPath: /dev/dri/renderD128
