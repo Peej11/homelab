@@ -1,6 +1,6 @@
 # Munchlax
 
-Hermes agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), and pantry, fridge and freezer stock in [Grocy](../../grocy), over Discord. It runs on the llmkube router and its own ToolHive MCP servers: `mealie-munchlax` ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)) and `grocy-munchlax` ([miguelangel-nubla/mcp-grocy](https://github.com/miguelangel-nubla/mcp-grocy)). Its instructions are in `SOUL.md`, inside `app/cm.sops.yaml`.
+Hermes agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), and pantry, fridge and freezer stock in [Grocy](../../grocy), over Discord. It runs on the llmkube router and its own ToolHive MCP servers: `mealie-munchlax` ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)) and `grocy-munchlax` ([miguelangel-nubla/mcp-grocy](https://github.com/miguelangel-nubla/mcp-grocy)), plus `fetch-munchlax` ([StacklokLabs/gofetch](https://github.com/StacklokLabs/gofetch)) for reading web pages. Its instructions are in `SOUL.md`, inside `app/cm.sops.yaml`.
 
 ## How it runs
 
@@ -8,10 +8,11 @@ Hermes agent for the household: recipes, meal plans and shopping lists in [Meali
 - The pod runs as UID 10000, with a read-only root filesystem. All Hermes state lives in `/opt/data`, on the `munchlax-hermes-data` PVC (RWO on `rook-cephbp`, so SQLite/WAL works). One replica, `Recreate` strategy.
 - VolSync backs up `/opt/data` daily via RBD snapshots and auto-restores into a fresh PVC. The old PicoClaw `munchlax-data` VolSync is still present for rollback until the migration is verified.
 - On every start, an init container copies `config.yaml` and `SOUL.md` from `app/cm.sops.yaml` into `/opt/data`, substituting `__DISCORD_USER_ID__` in `SOUL.md` from the secret. Config is rendered, not edited in the pod: `hermes config set` and `hermes memory setup` are overwritten on restart.
-- The main model runs on the llmkube router with a 128k context window. Web search is SearXNG. Auxiliary tasks default to the main model.
+- The main model runs on the llmkube router with a 128k context window. Web search is SearXNG. Hermes' own page reader (`web_extract`) is left out: only the `search` toolset is enabled, and the keyless fallback to third-party providers is off. Pages are read through `fetch-munchlax` instead. Auxiliary tasks default to the main model.
 - The API server is bound to the pod loopback only, for `/health` probes on port 8642. There is no Service and no HTTPRoute.
 - Secrets come from `app/secret.sops.yaml` via `envFrom`: `DISCORD_BOT_TOKEN`, `DISCORD_ALLOWED_USERS`, `DISCORD_HOME_CHANNEL`. Nothing is written to `/opt/data/.env`.
-- Disabled toolsets: `terminal`, `browser`, `code_execution`, `image_gen`, `tts`, `cronjob`. No cron jobs.
+- Discord toolsets: `clarify`, `cronjob`, `file`, `memory`, `search`, `session_search`, `skills`, `todo`, `vision`. Disabled: `terminal`, `browser`, `code_execution`, `connections`, `image_gen`, `tts`.
+- Cron jobs live in `/opt/data/cron/jobs.json` on the PVC, not in git. Create them from Discord or with `kubectl -n agent-munchlax exec -it deploy/munchlax -- hermes cron create ...`.
 
 ## Permissions
 
@@ -27,7 +28,7 @@ Hermes agent for the household: recipes, meal plans and shopping lists in [Meali
   - add, consume, open, move and correct stock, and undo its last change
 
   It can't create or delete products, locations or groups, and it has no Grocy recipe, meal plan, shopping list, chore or battery tools. Recipes and shopping lists stay in Mealie.
-- **Web:** SearXNG search, plus `web_fetch` to read recipe pages. Egress is HTTPS to the public internet only (private ranges are blocked).
+- **Web:** SearXNG search, plus `fetch` from the `fetch-munchlax` MCP server to read recipe pages. gofetch runs with `--ignore-robots-txt`, the way PicoClaw's `web_fetch` did, and doesn't render JavaScript. Only Munchlax can reach that server. The ToolHive namespace allows HTTP and HTTPS egress to the public internet only (private ranges are blocked).
 - **Cluster and GitHub:** none.
 
 ## Mealie user setup
@@ -65,4 +66,5 @@ If something fails, ask Munchlax for details to get the failed step and the exac
 - "what's expiring in the next two weeks?" / "what's in the chest freezer?"
 - "we used the last of the ground beef" / "move two packs of chicken from the chest freezer to the fridge"
 - "what can I make for dinner with what we have?"
+- Schedule it: "every Sunday at 4pm, suggest a dinner plan for the week and ask before adding it".
 - Say `/new` to start a fresh conversation.
