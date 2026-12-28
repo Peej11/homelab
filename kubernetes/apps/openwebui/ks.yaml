@@ -59,6 +59,8 @@ spec:
       namespace: openwebui
     - name: openwebui-data-volsync
       namespace: openwebui
+    - name: openwebui-tika
+      namespace: openwebui
   decryption:
     provider: sops
     secretRef:
@@ -161,4 +163,31 @@ spec:
     namespace: flux-system
   targetNamespace: openwebui
   timeout: 30m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app openwebui-tika
+  namespace: openwebui
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace openwebui
+spec:
+  dependsOn:
+    - name: cluster-apps
+      namespace: flux-system
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+      app.kubernetes.io/namespace: *namespace
+  interval: 4h
+  path: ./kubernetes/apps/openwebui/tika
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  timeout: 10m
   wait: true

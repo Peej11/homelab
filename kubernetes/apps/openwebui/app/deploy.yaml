@@ -94,6 +94,10 @@ spec:
               value: "1"
             - name: BYPASS_EMBEDDING_AND_RETRIEVAL
               value: "false"
+            - name: CONTENT_EXTRACTION_ENGINE
+              value: "tika"
+            - name: TIKA_SERVER_URL
+              value: "http://tika.openwebui.svc.cluster.local:9998"
             - name: VECTOR_DB
               value: "pgvector"
             - name: PGVECTOR_CREATE_EXTENSION

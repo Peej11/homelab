@@ -41,6 +41,13 @@ spec:
         - protocol: TCP
           port: 5432
     - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tika
+      ports:
+        - protocol: TCP
+          port: 9998
+    - to:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: llmkube
