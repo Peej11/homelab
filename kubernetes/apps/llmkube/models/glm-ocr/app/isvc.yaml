@@ -30,16 +30,6 @@ spec:
     - "0"
     - --image-max-tokens
     - "4096"
-  affinity:
-    nodeAffinity:
-      preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          preference:
-            matchExpressions:
-              - key: kubernetes.io/hostname
-                operator: In
-                values:
-                  - wanda
   resources:
     cpu: "1"
     memory: 2Gi
