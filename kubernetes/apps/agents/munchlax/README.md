@@ -1,6 +1,17 @@
 # Munchlax
 
-PicoClaw agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), and pantry, fridge and freezer stock in [Grocy](../../grocy), over Discord. It runs on the llmkube router and its own ToolHive MCP servers: `mealie-munchlax` ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)) and `grocy-munchlax` ([miguelangel-nubla/mcp-grocy](https://github.com/miguelangel-nubla/mcp-grocy)). Its instructions are in `AGENT.md`, inside `app/cm.sops.yaml`.
+Hermes agent for the household: recipes, meal plans and shopping lists in [Mealie](../../mealie), and pantry, fridge and freezer stock in [Grocy](../../grocy), over Discord. It runs on the llmkube router and its own ToolHive MCP servers: `mealie-munchlax` ([timo-reymann/mealie-mcp-server](https://github.com/timo-reymann/mealie-mcp-server)) and `grocy-munchlax` ([miguelangel-nubla/mcp-grocy](https://github.com/miguelangel-nubla/mcp-grocy)). Its instructions are in `SOUL.md`, inside `app/cm.sops.yaml`.
+
+## How it runs
+
+- The official `nousresearch/hermes-agent` image, pinned by digest. The entrypoint starts s6-overlay as PID 1, which supervises the gateway (`gateway run`).
+- The pod runs as UID 10000, with a read-only root filesystem. All Hermes state lives in `/opt/data`, on the `munchlax-hermes-data` PVC (RWO on `rook-cephbp`, so SQLite/WAL works). One replica, `Recreate` strategy.
+- VolSync backs up `/opt/data` daily via RBD snapshots and auto-restores into a fresh PVC. The old PicoClaw `munchlax-data` VolSync is still present for rollback until the migration is verified.
+- On every start, an init container copies `config.yaml` and `SOUL.md` from `app/cm.sops.yaml` into `/opt/data`, substituting `__DISCORD_USER_ID__` in `SOUL.md` from the secret. Config is rendered, not edited in the pod: `hermes config set` and `hermes memory setup` are overwritten on restart.
+- The main model runs on the llmkube router with a 128k context window. Web search is SearXNG. Auxiliary tasks default to the main model.
+- The API server is bound to the pod loopback only, for `/health` probes on port 8642. There is no Service and no HTTPRoute.
+- Secrets come from `app/secret.sops.yaml` via `envFrom`: `DISCORD_BOT_TOKEN`, `DISCORD_ALLOWED_USERS`, `DISCORD_HOME_CHANNEL`. Nothing is written to `/opt/data/.env`.
+- Disabled toolsets: `terminal`, `browser`, `code_execution`, `image_gen`, `tts`, `cronjob`. No cron jobs.
 
 ## Permissions
 
@@ -39,14 +50,11 @@ Stock changes Munchlax makes show the Munchlax user in Grocy's stock journal.
 
 Same steps as [Diglett](../diglett/README.md#discord-bot-setup), with a bot named "Munchlax" and its own channel. `app/secret.sops.yaml` needs:
 
-- `DISCORD_TOKEN`: the bot token.
-- `DISCORD_ALLOW_FROM`: the Discord user IDs allowed to use it, comma-separated, for example `"111,222"`. The init container renders them into `allow_from`.
+- `DISCORD_BOT_TOKEN`: the bot token.
+- `DISCORD_ALLOWED_USERS`: the Discord user IDs allowed to use it, comma-separated, for example `"111,222"`.
+- `DISCORD_HOME_CHANNEL`: the home channel ID, for example `"1234567890"`.
 
-If something fails, reply "details" in the chat to get the failed step and the exact error.
-
-## How config works
-
-Same as Diglett. On every start, an init container renders `config.json` from the template and copies `AGENT.md` into the workspace. `__DISCORD_ALLOW_FROM__` is the placeholder.
+If something fails, ask Munchlax for details to get the failed step and the exact error.
 
 ## Usage
 
@@ -57,4 +65,4 @@ Same as Diglett. On every start, an init container renders `config.json` from th
 - "what's expiring in the next two weeks?" / "what's in the chest freezer?"
 - "we used the last of the ground beef" / "move two packs of chicken from the chest freezer to the fridge"
 - "what can I make for dinner with what we have?"
-- Schedule it: "every Sunday at 4pm, suggest a dinner plan for the week and ask before adding it".
+- Say `/new` to start a fresh conversation.
