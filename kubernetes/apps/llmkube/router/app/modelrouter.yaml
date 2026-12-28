@@ -59,6 +59,10 @@ spec:
       tier: local
       inferenceServiceRef:
         name: qwen4-35b-a3b
+    - name: glm-ocr
+      tier: local
+      inferenceServiceRef:
+        name: glm-ocr
   endpoint:
     type: ClusterIP
     port: 8080

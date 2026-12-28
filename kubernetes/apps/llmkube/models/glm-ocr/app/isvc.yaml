@@ -1,0 +1,40 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: glm-ocr
+  namespace: llmkube
+spec:
+  modelRef: glm-ocr
+  revisionHistoryLimit: 3
+  runtime: llamacpp
+  mode: chat
+  replicas: 1
+  podLabels:
+    llmkube-model: "true"
+  contextSize: 8192
+  parallelSlots: 1
+  flashAttention: true
+  jinja: true
+  cacheTypeK: q8_0
+  cacheTypeV: q8_0
+  metadataOverrides:
+    - glm4.block_count=int:16
+    - glm4.nextn_predict_layers=int:0
+  extraArgs:
+    - --alias
+    - glm-ocr
+    - --temp
+    - "0"
+    - --cache-ram
+    - "0"
+    - --image-max-tokens
+    - "4096"
+  resources:
+    cpu: "1"
+    memory: 4Gi
+    gpu: 1
+  endpoint:
+    type: ClusterIP
+    port: 8080
+    path: /v1/chat/completions
