@@ -47,3 +47,5 @@ data:
         enabled: true
       system_units_get:
         enabled: true
+      system_dev_call_api:
+        enabled: true
