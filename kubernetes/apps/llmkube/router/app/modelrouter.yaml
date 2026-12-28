@@ -19,22 +19,6 @@ spec:
       limits:
         memory: 64Mi
   backends:
-    - name: qwen3-8-27b-medium
-      tier: local
-      inferenceServiceRef:
-        name: qwen3-8-27b-medium
-    - name: qwen3-8-27b-xhigh
-      tier: local
-      inferenceServiceRef:
-        name: qwen3-8-27b-xhigh
-    - name: qwen3-8-27b-low
-      tier: local
-      inferenceServiceRef:
-        name: qwen3-8-27b-low
-    - name: qwen3-8-27b-uncensored
-      tier: local
-      inferenceServiceRef:
-        name: qwen3-8-27b-uncensored
     - name: gemma-4-31b-it
       tier: local
       inferenceServiceRef:
