@@ -28,5 +28,3 @@ spec:
         name: muse-glimmer-1-5-30b-uncensored
     - inferenceServiceRef:
         name: inkling-2-mini
-    - inferenceServiceRef:
-        name: qwen4-35b-a3b

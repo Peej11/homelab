@@ -6,30 +6,36 @@ metadata:
   namespace: llmkube
 spec:
   modelRef: qwen4-35b-a3b
+  replicas: 1
   revisionHistoryLimit: 3
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-v1.1.1@sha256:e401af28fa80f68225d6190cec7e7d4c2743bb14cbfa0ec201a36abf12a4a620
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.1.1@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
   mode: chat
   podLabels:
     llmkube-model: "true"
-  contextSize: 65536
-  parallelSlots: 1
+  contextSize: 262144
+  parallelSlots: 2
   flashAttention: true
   jinja: true
-  cacheTypeK: q8_0
-  cacheTypeV: q8_0
-  moeCPULayers: 8
+  cacheTypeK: f16
+  cacheTypeV: f16
+  batchSize: 2048
+  uBatchSize: 2048
+  speculativeDecoding:
+    type: draft-mtp
+    nDraftMax: 2
   extraArgs:
     - --alias
     - qwen4-35b-a3b
-    - --override-tensor
-    - per_layer_token_embd=CPU
     - --load-mode
     - none
+    - --lazy-mode
+    - "off"
+    - --kv-unified
   resources:
     cpu: "4"
     gpu: 1
-    hostMemory: 28Gi
+    memory: 48Gi
   endpoint:
     type: ClusterIP
     port: 8080
