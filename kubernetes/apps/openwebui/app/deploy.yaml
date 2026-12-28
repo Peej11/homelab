@@ -98,6 +98,8 @@ spec:
               value: "tika"
             - name: TIKA_SERVER_URL
               value: "http://tika.openwebui.svc.cluster.local:9998"
+            - name: TIKA_SERVER_VERSION
+              value: "4"
             - name: VECTOR_DB
               value: "pgvector"
             - name: PGVECTOR_CREATE_EXTENSION
