@@ -37,6 +37,8 @@ spec:
                 secretKeyRef:
                   name: grocy-munchlax-mcp
                   key: GROCY_API_KEY
+            - name: GROCY_ENABLE_DEV_TOOLS
+              value: "true"
             - name: LOG_LEVEL
               value: WARN
           volumeMounts:
