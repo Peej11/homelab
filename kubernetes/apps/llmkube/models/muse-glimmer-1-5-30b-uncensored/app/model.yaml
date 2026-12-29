@@ -6,6 +6,8 @@ metadata:
   namespace: llmkube
 spec:
   source: hf://AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF
+  sourceSecretRef:
+    name: hf-token
   files:
     - Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf
   mmproj: mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf

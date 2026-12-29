@@ -6,6 +6,8 @@ metadata:
   namespace: llmkube
 spec:
   source: https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/resolve/main/qwen3-reranker-0.6b-q8_0.gguf
+  sourceSecretRef:
+    name: hf-token
   format: gguf
   quantization: Q8_0
   refreshPolicy: IfNotPresent

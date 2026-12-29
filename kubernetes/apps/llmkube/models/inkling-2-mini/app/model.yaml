@@ -6,6 +6,8 @@ metadata:
   namespace: llmkube
 spec:
   source: hf://unsloth/Inkling-2-Mini-GGUF
+  sourceSecretRef:
+    name: hf-token
   files:
     - Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file
   fileDestinations:

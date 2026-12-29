@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./ns.yaml
   - ./netpol.yaml
+  - ./secret.sops.yaml
   - ./operator/ks.yaml
   - ./models/gemma-4-26b-a4b-it/ks.yaml
   - ./models/muse-glimmer-1-5-30b/ks.yaml

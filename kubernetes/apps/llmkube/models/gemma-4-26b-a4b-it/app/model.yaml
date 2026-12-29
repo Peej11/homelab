@@ -6,6 +6,8 @@ metadata:
   namespace: llmkube
 spec:
   source: hf://unsloth/gemma-4-26B-A4B-it-GGUF
+  sourceSecretRef:
+    name: hf-token
   files:
     - gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
     - mtp-gemma-4-26B-A4B-it.gguf
