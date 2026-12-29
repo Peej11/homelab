@@ -6,13 +6,15 @@ metadata:
   namespace: llmkube
 spec:
   modelRef: inkling-2-mini
+  priority: low
   revisionHistoryLimit: 3
+  startupTimeout: 90m
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13537@sha256:d940224284b7cff401b03b7b66e322ab76afbccfb09107d1a13f8e256ddface3
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13537@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
   mode: chat
   podLabels:
     llmkube-model: "true"
-  contextSize: 65536
+  contextSize: 131072
   parallelSlots: 1
   flashAttention: true
   jinja: true
@@ -21,6 +23,12 @@ spec:
   extraArgs:
     - --alias
     - inkling-2-mini
+    - --load-mode
+    - none
+    - --lazy-mode
+    - "off"
+    - --cache-ram
+    - "4096"
     - --n-predict
     - "16384"
     - --temp
@@ -33,7 +41,7 @@ spec:
     - "0.0"
   resources:
     cpu: "1"
-    memory: 8Gi
+    memory: 40Gi
     gpu: 1
   endpoint:
     type: ClusterIP

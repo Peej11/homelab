@@ -27,6 +27,14 @@ spec:
       tier: local
       inferenceServiceRef:
         name: muse-glimmer-1-5-30b-uncensored
+    - name: gemma-4-26b-a4b-it
+      tier: local
+      inferenceServiceRef:
+        name: gemma-4-26b-a4b-it
+    - name: inkling-2-mini
+      tier: local
+      inferenceServiceRef:
+        name: inkling-2-mini
     - name: qwen4-35b-a3b
       tier: local
       inferenceServiceRef:

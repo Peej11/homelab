@@ -6,13 +6,15 @@ metadata:
   namespace: llmkube
 spec:
   modelRef: gemma-4-26b-a4b-it
+  priority: low
   revisionHistoryLimit: 3
+  startupTimeout: 90m
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda-b10481@sha256:b2497f8834f5ecb4e38530f6bf2734b8e0be107ff48e4720145911c86930f2ce
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13537@sha256:192ec67a88dec828f5715ca8bc7bf220c482bbf976662b2744cd8358026ac2a6
   mode: chat
   podLabels:
     llmkube-model: "true"
-  contextSize: 65536
+  contextSize: 131072
   parallelSlots: 1
   flashAttention: true
   jinja: true
@@ -26,11 +28,15 @@ spec:
   extraArgs:
     - --alias
     - gemma-4-26b-a4b-it
+    - --load-mode
+    - none
+    - --lazy-mode
+    - "off"
     - --cache-ram
     - "4096"
   resources:
     cpu: "1"
-    memory: 8Gi
+    memory: 32Gi
     gpu: 1
   endpoint:
     type: ClusterIP

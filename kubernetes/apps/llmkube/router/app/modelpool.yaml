@@ -32,3 +32,18 @@ spec:
         name: qwen4-35b-a3b
     - inferenceServiceRef:
         name: qwen4-35b-a3b-uncensored
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: ModelPool
+metadata:
+  name: wanda-large
+  namespace: llmkube
+spec:
+  gpu: 1
+  swapPolicy: sticky
+  swapBudget: 45m
+  members:
+    - inferenceServiceRef:
+        name: gemma-4-26b-a4b-it
+    - inferenceServiceRef:
+        name: inkling-2-mini
