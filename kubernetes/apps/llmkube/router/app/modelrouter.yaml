@@ -51,6 +51,10 @@ spec:
       tier: local
       inferenceServiceRef:
         name: glm-ocr
+    - name: qwen4-35b-a3b-radiance
+      tier: local
+      inferenceServiceRef:
+        name: qwen4-35b-a3b-radiance
   endpoint:
     type: ClusterIP
     port: 8080
