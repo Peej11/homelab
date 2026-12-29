@@ -2,10 +2,8 @@
 apiVersion: ceph.rook.io/v1
 kind: CephObjectStoreUser
 metadata:
-  name: hangar
+  name: cephrgw-cryo
   namespace: rook-ceph
 spec:
-  store: hangar
-  displayName: hangar
-  capabilities:
-    bucket: "*"
+  store: cephrgw-cryo
+  displayName: cephrgw-cryo
