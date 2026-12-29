@@ -88,3 +88,24 @@ spec:
           annotations:
             summary: Postgres backup job {{ $labels.namespace }}/{{ $labels.job_name }} failed
             description: Job {{ $labels.namespace }}/{{ $labels.job_name }} failed. Check the pg-dump and restic container logs with kubectl -n {{ $labels.namespace }} logs job/{{ $labels.job_name }} --all-containers.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gpu-memory
+  namespace: monitoring
+spec:
+  groups:
+    - name: gpu-memory
+      rules:
+        - alert: GPUSharedMemoryHigh
+          expr: |
+            max by (instance, card) (
+              node_drm_memory_gtt_used_bytes / node_drm_memory_gtt_size_bytes
+            ) > 0.9
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: GPU shared memory on {{ $labels.instance }} is over 90% used
+            description: The amdgpu GTT pool on {{ $labels.instance }} ({{ $labels.card }}) is {{ $value | humanizePercentage }} used. Kubernetes does not count this memory, so loading another model can fail or trigger the kernel OOM killer.

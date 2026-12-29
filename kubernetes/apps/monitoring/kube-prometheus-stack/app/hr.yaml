@@ -301,6 +301,8 @@ spec:
         limits:
           memory: 384Mi
     prometheus-node-exporter:
+      extraArgs:
+        - --collector.drm
       resources:
         requests:
           cpu: 20m
