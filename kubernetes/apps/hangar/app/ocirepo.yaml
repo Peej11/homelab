@@ -9,4 +9,5 @@ spec:
   provider: generic
   ref:
     tag: 1.4.2
+    digest: sha256:0934075dc1772d9a7fe2ff81573cbf9f0a482858359273489ca0c1ece8c4be8b
   url: oci://ghcr.io/hangar-hub/charts/hangar
