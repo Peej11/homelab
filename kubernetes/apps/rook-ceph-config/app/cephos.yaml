@@ -21,6 +21,8 @@ spec:
     parameters:
       pg_autoscale_mode: "on"
   preservePoolsOnDelete: true
+  allowUsersInNamespaces:
+    - hangar
   gateway:
     port: 80
     instances: 1
