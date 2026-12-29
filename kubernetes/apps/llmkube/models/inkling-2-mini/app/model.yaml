@@ -15,8 +15,10 @@ spec:
   quantization: UD-Q4_K_XL
   refreshPolicy: IfNotPresent
   hardware:
-    accelerator: cuda
+    accelerator: vulkan
     gpu:
       enabled: true
       count: 1
+      vendor: amd
+      runtime: vulkan
       layers: -1
