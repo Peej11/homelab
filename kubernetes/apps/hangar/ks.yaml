@@ -44,6 +44,40 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: &storage hangar-storage
+  namespace: hangar
+  labels:
+    app.kubernetes.io/name: *storage
+    app.kubernetes.io/part-of: *namespace
+spec:
+  dependsOn:
+    - name: cluster-apps
+      namespace: flux-system
+    - name: rook-ceph-config
+      namespace: flux-system
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *storage
+      app.kubernetes.io/namespace: *namespace
+  healthCheckExprs:
+    - apiVersion: ceph.rook.io/v1
+      kind: CephObjectStoreUser
+      current: has(status.keys)
+      inProgress: !has(status.keys)
+  interval: 4h
+  path: ./kubernetes/apps/hangar/storage
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  timeout: 10m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: &app hangar-app
   namespace: hangar
   labels:
@@ -57,8 +91,8 @@ spec:
       namespace: hangar
     - name: hangar-pgdump
       namespace: hangar
-    - name: rook-ceph-config
-      namespace: flux-system
+    - name: hangar-storage
+      namespace: hangar
   decryption:
     provider: sops
     secretRef:
