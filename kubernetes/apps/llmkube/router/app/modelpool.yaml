@@ -7,19 +7,14 @@ metadata:
 spec:
   gpu: 1
   default: muse-glimmer-1-5-30b
-  swapPolicy: sticky
+  swapPolicy: reclaim
+  reclaimAfter: 15m
   swapBudget: 600s
   members:
-    - inferenceServiceRef:
-        name: gemma-4-31b-it
-    - inferenceServiceRef:
-        name: gemma-4-26b-a4b-it
     - inferenceServiceRef:
         name: muse-glimmer-1-5-30b
     - inferenceServiceRef:
         name: muse-glimmer-1-5-30b-uncensored
-    - inferenceServiceRef:
-        name: inkling-2-mini
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: ModelPool
