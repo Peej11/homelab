@@ -17,19 +17,22 @@ spec:
     publicURL: "https://hangar.${SECRET_DOMAIN}"
     existingSecret: hangar-secrets
     generateSecrets: false
-    extraEnvFrom:
-      - secretRef:
-          name: hangar-app
-        items:
-          - key: uri
-            name: HANGAR_DATABASE_DSN
-      - secretRef:
-          name: rook-ceph-object-user-cephos-cryo-hangar
-        items:
-          - key: AccessKey
-            name: HANGAR_STORAGE_S3_ACCESS_KEY_ID
-          - key: SecretKey
-            name: HANGAR_STORAGE_S3_SECRET_ACCESS_KEY
+    extraEnv:
+      - name: HANGAR_DATABASE_DSN
+        valueFrom:
+          secretKeyRef:
+            name: hangar-app
+            key: uri
+      - name: HANGAR_STORAGE_S3_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: rook-ceph-object-user-cephos-cryo-hangar
+            key: AccessKey
+      - name: HANGAR_STORAGE_S3_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: rook-ceph-object-user-cephos-cryo-hangar
+            key: SecretKey
     persistence:
       enabled: false
     web:
