@@ -35,6 +35,10 @@ spec:
       tier: local
       inferenceServiceRef:
         name: inkling-2-mini
+    - name: nemochonk-nano-95b-a7b
+      tier: local
+      inferenceServiceRef:
+        name: nemochonk-nano-95b-a7b
     - name: qwen4-35b-a3b
       tier: local
       inferenceServiceRef:

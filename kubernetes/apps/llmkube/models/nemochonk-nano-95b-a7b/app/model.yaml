@@ -1,0 +1,25 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: nemochonk-nano-95b-a7b
+  namespace: llmkube
+spec:
+  source: hf://unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF
+  sourceSecretRef:
+    name: hf-token
+  files:
+    - UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+    - UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf
+  mmproj: mmproj-F16.gguf
+  format: gguf
+  quantization: UD-Q4_K_XL
+  refreshPolicy: IfNotPresent
+  hardware:
+    accelerator: vulkan
+    gpu:
+      enabled: true
+      count: 1
+      vendor: amd
+      runtime: vulkan
+      layers: -1

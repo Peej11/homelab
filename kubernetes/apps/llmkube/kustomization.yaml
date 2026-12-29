@@ -10,6 +10,7 @@ resources:
   - ./models/muse-glimmer-1-5-30b/ks.yaml
   - ./models/muse-glimmer-1-5-30b-uncensored/ks.yaml
   - ./models/inkling-2-mini/ks.yaml
+  - ./models/nemochonk-nano-95b-a7b/ks.yaml
   - ./models/qwen4-35b-a3b/ks.yaml
   - ./models/qwen4-35b-a3b-uncensored/ks.yaml
   - ./models/qwen3-embedding-0-6b/ks.yaml
