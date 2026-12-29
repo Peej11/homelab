@@ -1,9 +1,0 @@
----
-apiVersion: ceph.rook.io/v1
-kind: CephObjectStoreUser
-metadata:
-  name: cephrgw-cryo
-  namespace: rook-ceph
-spec:
-  store: cephrgw-cryo
-  displayName: cephrgw-cryo
