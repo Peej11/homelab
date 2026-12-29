@@ -1,0 +1,84 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hangar
+  namespace: hangar
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: hangar
+  interval: 24h
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      remediateLastFailure: true
+  values:
+    publicURL: "https://hangar.${SECRET_DOMAIN}"
+    existingSecret: hangar-secrets
+    generateSecrets: false
+    persistence:
+      enabled: false
+    web:
+      replicas: 1
+    worker:
+      replicas: 1
+    config:
+      database:
+        driver: postgres
+      storage:
+        backend: s3
+        s3:
+          endpoint: "http://rook-ceph-rgw-cephos-cryo.rook-ceph.svc:80"
+          region: us-east-1
+          bucket: hangar
+          use_path_style: true
+          download_mode: proxy
+          upload_mode: proxy
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+      hostnames:
+        - "hangar.${SECRET_DOMAIN}"
+    networkPolicy:
+      enabled: true
+      ingressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network
+      egress:
+        - to:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: kube-system
+          ports:
+            - protocol: UDP
+              port: 53
+            - protocol: TCP
+              port: 53
+        - to:
+            - podSelector:
+                matchLabels:
+                  cnpg.io/cluster: hangar
+          ports:
+            - protocol: TCP
+              port: 5432
+        - to:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: rook-ceph
+          ports:
+            - protocol: TCP
+              port: 80
+        - to:
+            - ipBlock:
+                cidr: 0.0.0.0/0
+                except:
+                  - 10.0.0.0/8
+                  - 172.16.0.0/12
+                  - 192.168.0.0/16
+          ports:
+            - protocol: TCP
+              port: 443
