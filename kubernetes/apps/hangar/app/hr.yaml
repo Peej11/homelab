@@ -23,6 +23,13 @@ spec:
         items:
           - key: uri
             name: HANGAR_DATABASE_DSN
+      - secretRef:
+          name: rook-ceph-object-user-cephos-cryo-hangar
+        items:
+          - key: AccessKey
+            name: HANGAR_STORAGE_S3_ACCESS_KEY_ID
+          - key: SecretKey
+            name: HANGAR_STORAGE_S3_SECRET_ACCESS_KEY
     persistence:
       enabled: false
     web:
