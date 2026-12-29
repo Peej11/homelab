@@ -121,8 +121,10 @@ spec:
             {{- end }}
 
             ⏰ **Timeline:**
-            {{- if eq .Status "firing" }}🔥 Started: <t:{{ .StartsAt.Unix }}:F> (<t:{{ .StartsAt.Unix }}:R>)
-            {{- else }}✅ Resolved: <t:{{ .EndsAt.Unix }}:F> (<t:{{ .EndsAt.Unix }}:R>)
+            {{- if eq .Status "firing" }}
+            🔥 Started: <t:{{ .StartsAt.Unix }}:F> (<t:{{ .StartsAt.Unix }}:R>)
+            {{- else }}
+            ✅ Resolved: <t:{{ .EndsAt.Unix }}:F> (<t:{{ .EndsAt.Unix }}:R>)
             {{- end }}
 
             {{- end }}
