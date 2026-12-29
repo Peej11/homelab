@@ -19,3 +19,4 @@ resources:
   - ./models/glm-ocr/ks.yaml
   - ./router/ks.yaml
   - ./alert.yaml
+  - ./prometheusrule.yaml
