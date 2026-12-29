@@ -260,6 +260,9 @@ spec:
           node-exporter-full:
             url: https://raw.githubusercontent.com/Peej11/homelab/refs/heads/main/kubernetes/apps/monitoring/dashboards/nodes/node-exporter-full.json
             token: ''
+          amdgpu-memory:
+            url: https://raw.githubusercontent.com/Peej11/homelab/refs/heads/main/kubernetes/apps/monitoring/dashboards/nodes/amdgpu-memory.json
+            token: ''
         grafana-dashboards-storage:
           ceph-cluster:
             url: https://raw.githubusercontent.com/Peej11/homelab/refs/heads/main/kubernetes/apps/monitoring/dashboards/storage/ceph-cluster.json
