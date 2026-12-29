@@ -5,12 +5,15 @@ metadata:
   name: qwen4-35b-a3b-radiance
   namespace: llmkube
 spec:
+  modelRef: qwen4-35b-a3b-radiance
+  revisionHistoryLimit: 3
+  startupTimeout: 90m
+  containerPort: 8080
   runtime: radiance
   image: docker.io/stilldeadcode/radiance:2.13.0@sha256:0e00ca2f8243da7e35f79df0eb0a57f76e0d1370034456f96bfada9d5ca0c328
   mode: chat
   podLabels:
     llmkube-model: "true"
-  modelRef: qwen4-35b-a3b-radiance
   contextSize: 262144
   parallelSlots: 2
   nodeSelector:
@@ -21,7 +24,7 @@ spec:
     gpu: 1
   endpoint:
     type: ClusterIP
-    port: 8000
+    port: 8080
     path: /v1/chat/completions
   radianceConfig:
     config: |
