@@ -17,6 +17,12 @@ spec:
     publicURL: "https://hangar.${SECRET_DOMAIN}"
     existingSecret: hangar-secrets
     generateSecrets: false
+    extraEnvFrom:
+      - secretRef:
+          name: hangar-app
+        items:
+          - key: uri
+            name: HANGAR_DATABASE_DSN
     persistence:
       enabled: false
     web:
