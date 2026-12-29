@@ -1,0 +1,12 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: hangar
+  namespace: hangar
+spec:
+  interval: 8h
+  provider: generic
+  ref:
+    tag: 1.4.2
+  url: oci://ghcr.io/hangar-hub/charts/hangar
