@@ -1,0 +1,48 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b-uncensored
+  namespace: llmkube
+spec:
+  modelRef: qwen4-35b-a3b-uncensored
+  revisionHistoryLimit: 3
+  startupTimeout: 90m
+  runtime: llamacpp
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.1.1@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
+  mode: chat
+  podLabels:
+    llmkube-model: "true"
+  contextSize: 262144
+  parallelSlots: 2
+  flashAttention: true
+  jinja: true
+  cacheTypeK: f16
+  cacheTypeV: f16
+  batchSize: 2048
+  uBatchSize: 2048
+  speculativeDecoding:
+    type: draft-mtp
+    nDraftMax: 1
+  extraArgs:
+    - --alias
+    - qwen4-35b-a3b-uncensored
+    - --load-mode
+    - none
+    - --lazy-mode
+    - "off"
+    - --kv-unified
+    - --temp
+    - "1.0"
+    - --top-p
+    - "0.95"
+    - --top-k
+    - "20"
+  resources:
+    cpu: "4"
+    gpu: 1
+    memory: 48Gi
+  endpoint:
+    type: ClusterIP
+    port: 8080
+    path: /v1/chat/completions
