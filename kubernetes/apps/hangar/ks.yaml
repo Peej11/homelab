@@ -62,8 +62,7 @@ spec:
   healthCheckExprs:
     - apiVersion: ceph.rook.io/v1
       kind: CephObjectStoreUser
-      current: has(status.keys)
-      inProgress: "!has(status.keys)"
+      current: status.phase == 'Ready'
   interval: 4h
   path: ./kubernetes/apps/hangar/storage
   prune: true
