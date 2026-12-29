@@ -2,155 +2,116 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &db hangar-db
-  namespace: hangar
-  labels:
-    app.kubernetes.io/name: *db
-    app.kubernetes.io/part-of: &namespace hangar
+  name: hangar-db
+  namespace: flux-system
 spec:
+  interval: 4h
+  path: ./kubernetes/apps/hangar/database
+  prune: true
+  wait: true
   dependsOn:
     - name: cluster-apps
-      namespace: flux-system
     - name: cnpg-image-catalog
-      namespace: cnpg-operator
   decryption:
     provider: sops
     secretRef:
       name: sops-age
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *db
-      app.kubernetes.io/namespace: *namespace
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       current: status.phase in ['Cluster in healthy state']
-      inProgress: status.phase in ['Setting up primary', 'Waiting for the instances to become active', 'Creating a new replica']
-  interval: 4h
-  path: ./kubernetes/apps/hangar/database
-  postBuild:
-    substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
-  prune: true
-  retryInterval: 5m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  timeout: 10m
-  wait: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &storage hangar-storage
-  namespace: hangar
-  labels:
-    app.kubernetes.io/name: *storage
-    app.kubernetes.io/part-of: *namespace
+  name: hangar-storage
+  namespace: flux-system
 spec:
+  interval: 4h
+  path: ./kubernetes/apps/hangar/storage
+  prune: true
+  wait: true
   dependsOn:
     - name: cluster-apps
-      namespace: flux-system
     - name: rook-ceph-config
-      namespace: flux-system
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *storage
-      app.kubernetes.io/namespace: *namespace
   healthCheckExprs:
     - apiVersion: ceph.rook.io/v1
       kind: CephObjectStoreUser
       current: has(status.keys)
-      inProgress: !has(status.keys)
-  interval: 4h
-  path: ./kubernetes/apps/hangar/storage
-  prune: true
-  retryInterval: 5m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  timeout: 10m
-  wait: true
+      inProgress: "!has(status.keys)"
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app hangar-app
-  namespace: hangar
-  labels:
-    app.kubernetes.io/name: *app
-    app.kubernetes.io/part-of: *namespace
+  name: hangar-app
+  namespace: flux-system
 spec:
+  interval: 4h
+  path: ./kubernetes/apps/hangar/app
+  prune: true
+  wait: true
   dependsOn:
     - name: cluster-apps
-      namespace: flux-system
     - name: hangar-db
-      namespace: hangar
     - name: hangar-pgdump
-      namespace: hangar
     - name: hangar-storage
-      namespace: hangar
   decryption:
     provider: sops
     secretRef:
       name: sops-age
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
-      app.kubernetes.io/namespace: *namespace
-  interval: 4h
-  path: ./kubernetes/apps/hangar/app
   postBuild:
     substituteFrom:
-      - name: cluster-secrets
-        kind: Secret
-  prune: true
-  retryInterval: 5m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  timeout: 10m
-  wait: false
+      - kind: Secret
+        name: cluster-secrets
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app hangar-pgdump
-  namespace: hangar
-  labels:
-    app.kubernetes.io/name: *app
-    app.kubernetes.io/part-of: *namespace
+  name: hangar-pgdump
+  namespace: flux-system
 spec:
-  dependsOn:
-    - name: hangar-db
-      namespace: hangar
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: *app
-      app.kubernetes.io/namespace: *namespace
-  force: true
   interval: 4h
   path: ./kubernetes/templates/pgdump
+  prune: true
+  wait: true
+  dependsOn:
+    - name: cluster-apps
+    - name: hangar-db
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
+        optional: true
+      - kind: Secret
+        name: volsync-secrets
+        optional: true
   components:
     - ./auto-restore
-  postBuild:
-    substitute:
-      PGDUMP_NAMESPACE: hangar
-      PGDUMP_CLUSTER: hangar
-      PGDUMP_SCHEDULE: "5 2 * * *"
-    substituteFrom:
-      - name: volsync-secrets
-        kind: Secret
-  prune: true
-  retryInterval: 5m
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: hangar
-  timeout: 30m
-  wait: true
+  patches:
+    - patch: |-
+        apiVersion: kustomize.toolkit.fluxcd.io/v1
+        kind: Kustomization
+        metadata:
+          name: not-set
+        spec:
+          path: ./kubernetes/apps/hangar/database
+          postBuild:
+            replace:
+              name: hangar-pgdump
+              kind: ConfigMap
+              optional: true
+              objects:
+                - hangar
+          target:
+            namespace: hangar
+      target:
+        kind: Kustomization
+        labelSelector: app.kubernetes.io/name=pgdump
