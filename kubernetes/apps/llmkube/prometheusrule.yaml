@@ -1,0 +1,30 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: llmkube-loading
+  namespace: llmkube
+spec:
+  groups:
+    - name: llmkube-loading
+      rules:
+        - alert: InferenceServiceLoading
+          expr: |
+            label_replace(
+              max by (namespace, inferenceservice) (llmkube_inferenceservice_phase{phase!~"Ready|Stopped"}) == 1,
+              "service", "$1", "inferenceservice", "(.*)"
+            )
+          labels:
+            severity: none
+          annotations:
+            summary: InferenceService {{ $labels.namespace }}/{{ $labels.inferenceservice }} is loading
+            description: Inhibits InferenceServiceDown for {{ $labels.inferenceservice }} while its model loads or swaps in.
+        - alert: InferenceServiceLoadStuck
+          expr: |
+            max by (namespace, inferenceservice) (llmkube_inferenceservice_phase{phase!~"Ready|Stopped"}) == 1
+          for: 90m
+          labels:
+            severity: warning
+          annotations:
+            summary: InferenceService {{ $labels.namespace }}/{{ $labels.inferenceservice }} has been loading for over 90m
+            description: InferenceService {{ $labels.namespace }}/{{ $labels.inferenceservice }} has been in a non-Ready phase for over 90 minutes. InferenceServiceDown is suppressed while it loads, so check the pod for a stalled download or model read.
