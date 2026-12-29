@@ -1,0 +1,11 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: hangar
+  namespace: hangar
+spec:
+  name: hangar
+  owner: hangar
+  cluster:
+    name: hangar

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hangar
+  labels:
+    kustomize.toolkit.fluxcd.io/prune-disabled: "true"
+    cnpg.io/operator: postgres-operator
+    cnpg.io/monitoredBy: postgres-operator

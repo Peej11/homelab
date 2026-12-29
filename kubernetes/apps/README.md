@@ -105,6 +105,9 @@ Grocy is a web-based self-hosted groceries & household management solution for y
 ### [HandBrake](https://github.com/HandBrake/HandBrake)
 HandBrake is an open-source video transcoder for converting media into widely supported formats. Runs the [jlesage/handbrake](https://hub.docker.com/r/jlesage/handbrake) web-GUI image with NVENC encoding to convert files from the rips PVC into the processed library; the web UI is protected by an Envoy Gateway `SecurityPolicy` with basic auth.
 
+### [Hangar](https://github.com/hangar-hub/hangar)
+Hangar is a self-hosted model and dataset hub, compatible with the Hugging Face Hub API, git, Ollama and LM Studio. Use it as a private Hugging Face Hub alternative, a model registry for your own models, or a Hugging Face mirror that also works on an air-gapped network.
+
 ### [Home Assistant](https://github.com/home-assistant/core)
 Home Assistant is a home automation toolkit that lets you automate and control your home. Changes to `configuration.yaml` are required if you want to place Home Assistant behind a proxy. When doing the first-time install, disable the mount that maps the configmap to the pod. Let the deployment create the directory and necessary files first, then reconfigure the deployment to use your configmap which can be updated as needed. Reloader will take care of restarting it if you do any further configuration changes. Use `ws://localhost:3000` for the web-socket address in the z-wave integration instead of the detected IP address since the pod IP can change with restarts.
 
