@@ -1,0 +1,85 @@
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Provider
+metadata:
+  name: discord
+  namespace: hangar
+spec:
+  type: discord
+  secretRef:
+    name: discord-webhook
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: hangar-app-alert
+  namespace: hangar
+spec:
+  eventMetadata:
+    summary: "Hangar"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'hangar-app'
+      namespace: hangar
+    - kind: HelmRelease
+      name: 'hangar'
+      namespace: hangar
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: hangar-db-alert
+  namespace: hangar
+spec:
+  eventMetadata:
+    summary: "Hangar Database"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'hangar-db'
+      namespace: hangar
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: hangar-storage-alert
+  namespace: hangar
+spec:
+  eventMetadata:
+    summary: "Hangar Storage"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'hangar-storage'
+      namespace: hangar
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: hangar-pgdump-alert
+  namespace: hangar
+spec:
+  eventMetadata:
+    summary: "Hangar Pgdump"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'hangar-pgdump'
+      namespace: hangar
