@@ -1,0 +1,41 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b-radiance
+  namespace: llmkube
+spec:
+  modelRef: qwen4-35b-a3b-radiance
+  revisionHistoryLimit: 3
+  startupTimeout: 90m
+  containerPort: 8080
+  runtime: radiance
+  image: docker.io/stilldeadcode/radiance:2.13.0@sha256:0e00ca2f8243da7e35f79df0eb0a57f76e0d1370034456f96bfada9d5ca0c328
+  mode: chat
+  podLabels:
+    llmkube-model: "true"
+  contextSize: 262144
+  parallelSlots: 2
+  nodeSelector:
+    kubernetes.io/hostname: wanda
+  resources:
+    cpu: "4"
+    hostMemory: 52Gi
+    gpu: 1
+  endpoint:
+    type: ClusterIP
+    port: 8080
+    path: /v1/chat/completions
+  radianceConfig:
+    config: |
+      memory:
+        gpu-headroom-mib: 2048
+      scheduler:
+        warm-up: false
+      defaults:
+        kv-cache-dtype: i8
+      models:
+        qwen4-35b-a3b-radiance:
+          num-speculative-tokens: 3
+          draft-window: adaptive
+          checkpoint-slots: 32
