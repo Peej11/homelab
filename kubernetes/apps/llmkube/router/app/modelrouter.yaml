@@ -19,14 +19,6 @@ spec:
       limits:
         memory: 64Mi
   backends:
-    - name: gemma-4-31b-it
-      tier: local
-      inferenceServiceRef:
-        name: gemma-4-31b-it
-    - name: gemma-4-26b-a4b-it
-      tier: local
-      inferenceServiceRef:
-        name: gemma-4-26b-a4b-it
     - name: muse-glimmer-1-5-30b
       tier: local
       inferenceServiceRef:
@@ -35,10 +27,6 @@ spec:
       tier: local
       inferenceServiceRef:
         name: muse-glimmer-1-5-30b-uncensored
-    - name: inkling-2-mini
-      tier: local
-      inferenceServiceRef:
-        name: inkling-2-mini
     - name: qwen4-35b-a3b
       tier: local
       inferenceServiceRef:
