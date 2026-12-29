@@ -153,6 +153,8 @@ nodes:
       secureboot: true
     talosImageURL: factory.talos.dev/metal-installer-secureboot/35e79978884a6e86259f258a1cc5e3b6d46f68e01a8b83cfa0e26d5cedeecd46
     controlPlane: false
+    patches:
+      - "@./patches/wanda/machine-ethernet.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "38:05:25:31:a6:88"
