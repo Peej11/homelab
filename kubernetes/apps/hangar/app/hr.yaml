@@ -26,13 +26,13 @@ spec:
       - name: HANGAR_STORAGE_S3_ACCESS_KEY_ID
         valueFrom:
           secretKeyRef:
-            name: rook-ceph-object-user-cephos-cryo-hangar
-            key: AccessKey
+            name: hangar-bucket
+            key: AWS_ACCESS_KEY_ID
       - name: HANGAR_STORAGE_S3_SECRET_ACCESS_KEY
         valueFrom:
           secretKeyRef:
-            name: rook-ceph-object-user-cephos-cryo-hangar
-            key: SecretKey
+            name: hangar-bucket
+            key: AWS_SECRET_ACCESS_KEY
     persistence:
       enabled: false
     migrations:

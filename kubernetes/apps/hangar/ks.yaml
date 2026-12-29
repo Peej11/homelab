@@ -60,9 +60,9 @@ spec:
       app.kubernetes.io/name: *storage
       app.kubernetes.io/namespace: *namespace
   healthCheckExprs:
-    - apiVersion: ceph.rook.io/v1
-      kind: CephObjectStoreUser
-      current: status.phase == 'Ready'
+    - apiVersion: objectbucket.io/v1alpha1
+      kind: ObjectBucketClaim
+      current: status.phase == 'Bound'
   interval: 4h
   path: ./kubernetes/apps/hangar/storage
   prune: true
