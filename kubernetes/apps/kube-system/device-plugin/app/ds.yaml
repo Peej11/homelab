@@ -35,7 +35,7 @@ spec:
             - |
               name: dri-render
               groups:
-                - count: 4
+                - count: 10
                   paths:
                     - path: /dev/kfd
                     - path: /dev/dri/by-path/pci-0000:be:00.0-render
