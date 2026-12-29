@@ -1,0 +1,26 @@
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: cephos-cryo
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    deviceClass: nvme
+    failureDomain: host
+    replicated:
+      size: 3
+    parameters:
+      pg_autoscale_mode: "on"
+  dataPool:
+    deviceClass: hdd
+    failureDomain: osd
+    erasureCoded:
+      dataChunks: 3
+      codingChunks: 2
+    parameters:
+      pg_autoscale_mode: "on"
+  preservePoolsOnDelete: true
+  gateway:
+    port: 80
+    instances: 1
