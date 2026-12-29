@@ -2,7 +2,7 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: ModelPool
 metadata:
-  name: chat-gpu
+  name: muse-glimmer
   namespace: llmkube
 spec:
   gpu: 1
