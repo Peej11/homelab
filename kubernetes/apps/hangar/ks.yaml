@@ -48,7 +48,7 @@ metadata:
   namespace: hangar
   labels:
     app.kubernetes.io/name: *storage
-    app.kubernetes.io/part-of: *namespace
+    app.kubernetes.io/part-of: &namespace hangar
 spec:
   dependsOn:
     - name: cluster-apps
@@ -82,7 +82,7 @@ metadata:
   namespace: hangar
   labels:
     app.kubernetes.io/name: *app
-    app.kubernetes.io/part-of: *namespace
+    app.kubernetes.io/part-of: &namespace hangar
 spec:
   dependsOn:
     - name: cluster-apps
@@ -123,7 +123,7 @@ metadata:
   namespace: hangar
   labels:
     app.kubernetes.io/name: *app
-    app.kubernetes.io/part-of: *namespace
+    app.kubernetes.io/part-of: &namespace hangar
 spec:
   dependsOn:
     - name: hangar-db
