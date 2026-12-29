@@ -6,7 +6,6 @@ metadata:
   namespace: llmkube
 spec:
   modelRef: qwen4-35b-a3b
-  replicas: 1
   revisionHistoryLimit: 3
   startupTimeout: 90m
   runtime: llamacpp

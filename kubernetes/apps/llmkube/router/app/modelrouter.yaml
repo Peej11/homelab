@@ -43,6 +43,10 @@ spec:
       tier: local
       inferenceServiceRef:
         name: qwen4-35b-a3b
+    - name: qwen4-35b-a3b-uncensored
+      tier: local
+      inferenceServiceRef:
+        name: qwen4-35b-a3b-uncensored
     - name: glm-ocr
       tier: local
       inferenceServiceRef:

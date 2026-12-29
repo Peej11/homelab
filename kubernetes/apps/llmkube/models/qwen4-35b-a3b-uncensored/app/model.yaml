@@ -1,0 +1,24 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen4-35b-a3b-uncensored
+  namespace: llmkube
+spec:
+  source: hf://AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF
+  files:
+    - Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00001-of-00002.gguf
+    - Qwen4-35B-A3B-Uncensored-AD-Q4_K_M-00002-of-00002.gguf
+  mmproj: mmproj-Qwen4-35B-A3B-F16.gguf
+  format: gguf
+  quantization: AD-Q4_K_M
+  refreshPolicy: IfNotPresent
+  prefetch: true
+  hardware:
+    accelerator: vulkan
+    gpu:
+      enabled: true
+      count: 1
+      vendor: amd
+      runtime: vulkan
+      layers: -1
