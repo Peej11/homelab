@@ -35,6 +35,8 @@ spec:
             key: SecretKey
     persistence:
       enabled: false
+    migrations:
+      mode: initContainer
     web:
       replicas: 1
     worker:
