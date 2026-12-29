@@ -14,7 +14,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
-      version: 96.11.2
+      version: 96.13.0
   install:
     crds: Create
     remediation:
