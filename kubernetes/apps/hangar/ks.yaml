@@ -1,0 +1,68 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hangar-db
+  namespace: flux-system
+spec:
+  interval: 4h
+  targetNamespace: hangar
+  dependsOn:
+    - name: cluster-apps
+    - name: cnpg-image-catalog
+  path: ./kubernetes/apps/hangar/database
+  prune: true
+  wait: true
+  timeout: 10m
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: hangar
+      namespace: hangar
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-secrets
+        optional: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hangar-pgdump
+  namespace: flux-system
+spec:
+  interval: 24h
+  dependsOn:
+    - name: cluster-apps
+    - name: hangar-db
+  path: ./kubernetes/apps/hangar/database/pgdump
+  prune: true
+  wait: true
+  timeout: 10m
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-secrets
+        optional: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hangar-app
+  namespace: flux-system
+spec:
+  interval: 4h
+  dependsOn:
+    - name: cluster-apps
+    - name: hangar-db
+    - name: hangar-pgdump
+    - name: rook-ceph-config
+  path: ./kubernetes/apps/hangar/app
+  prune: true
+  wait: true
+  timeout: 10m
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-secrets
+        optional: false
