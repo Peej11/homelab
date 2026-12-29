@@ -83,9 +83,13 @@ spec:
             - namespaceSelector:
                 matchLabels:
                   kubernetes.io/metadata.name: rook-ceph
+              podSelector:
+                matchLabels:
+                  app: rook-ceph-rgw
+                  rgw: cephos-cryo
           ports:
             - protocol: TCP
-              port: 80
+              port: 8080
         - to:
             - ipBlock:
                 cidr: 0.0.0.0/0
