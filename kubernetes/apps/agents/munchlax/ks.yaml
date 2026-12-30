@@ -70,6 +70,7 @@ spec:
       VOLSYNC_UID: "65532"
       VOLSYNC_GID: "65532"
       VOLSYNC_CAPACITY: 1Gi
+      VOLSYNC_MEMORY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
@@ -115,6 +116,7 @@ spec:
       VOLSYNC_ACCESSMODE: ReadWriteOnce
       VOLSYNC_CAPACITY: 5Gi
       VOLSYNC_CACHE_CAPACITY: 2Gi
+      VOLSYNC_MEMORY: 1Gi
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
