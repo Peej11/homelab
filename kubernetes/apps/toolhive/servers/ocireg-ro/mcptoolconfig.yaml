@@ -1,0 +1,13 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPToolConfig
+metadata:
+  name: ocireg-ro
+  namespace: toolhive
+spec:
+  toolsFilter:
+    - get_image_info
+    - list_tags
+    - get_image_manifest
+    - get_image_config
+    - list_referrers
