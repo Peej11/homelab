@@ -1,0 +1,8 @@
+---
+apiVersion: v1alpha1
+kind: CPUScalingConfig
+name: all-cores
+selector:
+  match: "true"
+governor: performance
+energyPerformancePreference: performance

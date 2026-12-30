@@ -23,7 +23,7 @@ spec:
   uBatchSize: 2048
   speculativeDecoding:
     type: draft-mtp
-    nDraftMax: 1
+    nDraftMax: 2
   extraArgs:
     - --alias
     - qwen4-35b-a3b-uncensored
@@ -32,6 +32,8 @@ spec:
     - --lazy-mode
     - "off"
     - --kv-unified
+    - --cache-ram
+    - "16384"
     - --temp
     - "1.0"
     - --top-p

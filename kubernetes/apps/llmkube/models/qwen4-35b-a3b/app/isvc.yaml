@@ -32,6 +32,8 @@ spec:
     - --lazy-mode
     - "off"
     - --kv-unified
+    - --cache-ram
+    - "16384"
   resources:
     cpu: "4"
     gpu: 1

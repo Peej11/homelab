@@ -155,6 +155,7 @@ nodes:
     controlPlane: false
     patches:
       - "@./patches/wanda/machine-ethernet.yaml"
+      - "@./patches/wanda/machine-cpuscaling.yaml"
     networkInterfaces:
       - deviceSelector:
           hardwareAddr: "38:05:25:31:a6:88"
