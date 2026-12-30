@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ./mcptoolconfig.yaml
   - ./mcpserver.yaml
+  - ./secret.sops.yaml
