@@ -1,0 +1,11 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPToolConfig
+metadata:
+  name: gha-ro
+  namespace: toolhive
+spec:
+  toolsFilter:
+    - actions_list
+    - actions_get
+    - get_job_logs
