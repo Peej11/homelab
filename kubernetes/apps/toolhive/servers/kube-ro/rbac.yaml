@@ -1,4 +1,3 @@
----
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -79,7 +78,7 @@ rules:
     resources: [tailnets]
     verbs: [get, list, watch]
   - apiGroups: [toolhive.stacklok.dev]
-    resources: [mcpservers]
+    resources: [mcpservers, mcptoolconfigs]
     verbs: [get, list, watch]
   - apiGroups: [inference.llmkube.dev]
     resources: [models, modelpools, modelrouters]
