@@ -9,6 +9,8 @@ spec:
   transport: streamable-http
   proxyPort: 8080
   mcpPort: 8080
+  toolConfigRef:
+    name: ocireg-ro
   resources:
     requests:
       cpu: 50m
@@ -27,6 +29,7 @@ spec:
         fsGroup: 65532
       containers:
         - name: mcp
+          image: ghcr.io/stackloklabs/ocireg-mcp/server:0.4.0@sha256:fa0a8bde04b4b3e24dae910835d8e546562f2a41537b4bba25dc676bb9dc5ba5
           resources:
             requests:
               cpu: 10m
