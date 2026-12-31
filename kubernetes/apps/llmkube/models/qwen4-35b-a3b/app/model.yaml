@@ -5,12 +5,13 @@ metadata:
   name: qwen4-35b-a3b
   namespace: llmkube
 spec:
-  source: hf://unsloth/Qwen4-35B-A3B-GGUF
+  source: hf://unsloth/Qwen4-35B-A3B-GGUF@e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda
   sourceSecretRef:
     name: hf-token
   files:
     - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
     - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+    - MTP/dflash-Qwen4-35B-A3B-Q8_0.gguf
   mmproj: mmproj-F16.gguf
   format: gguf
   quantization: UD-Q4_K_XL
