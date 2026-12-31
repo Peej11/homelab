@@ -6,6 +6,7 @@ kubernetesVersion: v1.38.0
 # renovate: datasource=custom.talos-factory depName=siderolabs/talos
 talosVersion: v1.15.0
 platform: metal
+schematicId: "@schematics/amd.yaml"
 secureboot: true
 patchesDir: patches
 secretsPath: talsecret.sops.yaml
@@ -19,49 +20,44 @@ nodes:
   - host: ironman
     ip: 10.211.50.10
     role: worker
-    schematicId: 9c1d1b442d73f96dcd04e81463eb20000ab014062d22e1b083e1773336bc1dd5
     data:
       mac: "6c:4b:90:bb:7e:68"
       installDisk: disk.dev_path == "/dev/sdb"
   - host: thor
     ip: 10.211.50.11
     role: worker
-    schematicId: 9c1d1b442d73f96dcd04e81463eb20000ab014062d22e1b083e1773336bc1dd5
     data:
       mac: "6c:4b:90:bc:91:51"
       installDisk: disk.dev_path == "/dev/sdb"
   - host: captainamerica
     ip: 10.211.50.12
     role: worker
-    schematicId: 9c1d1b442d73f96dcd04e81463eb20000ab014062d22e1b083e1773336bc1dd5
     data:
       mac: "6c:4b:90:bb:7e:50"
       installDisk: disk.dev_path == "/dev/sdb"
   - host: blackwidow
     ip: 10.211.50.13
     role: control-plane
-    schematicId: 9c1d1b442d73f96dcd04e81463eb20000ab014062d22e1b083e1773336bc1dd5
     data:
       mac: "6c:4b:90:c8:a8:7f"
       installDisk: disk.dev_path == "/dev/sdb"
   - host: hawkeye
     ip: 10.211.50.14
     role: control-plane
-    schematicId: 9c1d1b442d73f96dcd04e81463eb20000ab014062d22e1b083e1773336bc1dd5
     data:
       mac: "6c:4b:90:a6:ff:62"
       installDisk: disk.dev_path == "/dev/sdb"
   - host: groot
     ip: 10.211.50.15
     role: control-plane
-    schematicId: bfb221d0864ced0111c07c0f75aecdc54dacc9a2840c9e48129d7337de9fb24d
+    schematicId: "@schematics/rock5b.yaml"
     data:
       mac: "00:e0:4c:03:44:91"
       installDisk: disk.dev_path == "/dev/mmcblk0"
   - host: vision
     ip: 10.211.50.16
     role: worker
-    schematicId: aa4564945219f0b369c4ae15711473fc3057985be00b94bffa56786189226870
+    schematicId: "@schematics/vision.yaml"
     data:
       mac: "c8:ff:bf:0d:37:27"
       installDisk: disk.dev_path == "/dev/nvme0n1"
