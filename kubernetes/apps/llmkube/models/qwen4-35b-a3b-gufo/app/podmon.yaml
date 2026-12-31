@@ -1,0 +1,30 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: qwen4-35b-a3b-gufo
+  namespace: llmkube
+spec:
+  selector:
+    matchLabels:
+      inference.llmkube.dev/service: qwen4-35b-a3b-gufo
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 1m
+      relabelings:
+        - action: replace
+          replacement: llmkube-inference
+          targetLabel: job
+        - action: replace
+          sourceLabels:
+            - __meta_kubernetes_pod_label_inference_llmkube_dev_service
+          targetLabel: service
+        - action: replace
+          sourceLabels:
+            - __meta_kubernetes_pod_label_inference_llmkube_dev_model
+          targetLabel: model
+        - action: replace
+          sourceLabels:
+            - __meta_kubernetes_pod_label_inference_llmkube_dev_runtime
+          targetLabel: runtime

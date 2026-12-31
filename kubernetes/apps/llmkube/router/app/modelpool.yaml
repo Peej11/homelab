@@ -34,6 +34,8 @@ spec:
         name: qwen4-35b-a3b-uncensored
     - inferenceServiceRef:
         name: qwen4-35b-a3b-radiance
+    - inferenceServiceRef:
+        name: qwen4-35b-a3b-gufo
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: ModelPool
