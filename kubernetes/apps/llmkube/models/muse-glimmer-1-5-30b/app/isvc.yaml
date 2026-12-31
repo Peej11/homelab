@@ -36,10 +36,10 @@ spec:
     - --top-k
     - "64"
     - --cache-ram
-    - "4096"
+    - "16384"
   resources:
     cpu: "1"
-    memory: 8Gi
+    memory: 20Gi
     gpu: 1
   endpoint:
     type: ClusterIP
