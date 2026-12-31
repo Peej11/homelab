@@ -25,7 +25,8 @@ spec:
   uBatchSize: 2048
   speculativeDecoding:
     type: draft-mtp
-    nDraftMax: 2
+    nDraftMax: 4
+    pMin: 0.5
   extraArgs:
     - --alias
     - qwen4-35b-a3b
