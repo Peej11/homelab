@@ -1,0 +1,70 @@
+---
+clusterName: kubernetes
+clusterEndpoint: https://10.211.50.3:6443
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.38.0
+# renovate: datasource=custom.talos-factory depName=siderolabs/talos
+talosVersion: v1.15.0
+platform: metal
+schematicId: "@schematics/amd.yaml"
+secureboot: true
+patchesDir: patches
+secretsPath: talsecret.sops.yaml
+
+data:
+  gateway: 10.211.50.1
+  prefix: 27
+  vip: 10.211.50.3
+
+nodes:
+  - host: ironman
+    ip: 10.211.50.10
+    role: worker
+    data:
+      mac: "6c:4b:90:bb:7e:68"
+      installDisk: disk.dev_path == "/dev/sdb"
+  - host: thor
+    ip: 10.211.50.11
+    role: worker
+    data:
+      mac: "6c:4b:90:bc:91:51"
+      installDisk: disk.dev_path == "/dev/sdb"
+  - host: captainamerica
+    ip: 10.211.50.12
+    role: worker
+    data:
+      mac: "6c:4b:90:bb:7e:50"
+      installDisk: disk.dev_path == "/dev/sdb"
+  - host: blackwidow
+    ip: 10.211.50.13
+    role: control-plane
+    data:
+      mac: "6c:4b:90:c8:a8:7f"
+      installDisk: disk.dev_path == "/dev/sdb"
+  - host: hawkeye
+    ip: 10.211.50.14
+    role: control-plane
+    data:
+      mac: "6c:4b:90:a6:ff:62"
+      installDisk: disk.dev_path == "/dev/sdb"
+  - host: groot
+    ip: 10.211.50.15
+    role: control-plane
+    schematicId: "@schematics/rock5b.yaml"
+    data:
+      mac: "00:e0:4c:03:44:91"
+      installDisk: disk.dev_path == "/dev/mmcblk0"
+  - host: vision
+    ip: 10.211.50.16
+    role: worker
+    schematicId: "@schematics/vision.yaml"
+    data:
+      mac: "c8:ff:bf:0d:37:27"
+      installDisk: disk.dev_path == "/dev/nvme0n1"
+  - host: wanda
+    ip: 10.211.50.17
+    role: worker
+    schematicId: "@schematics/wanda.yaml"
+    data:
+      mac: "38:05:25:31:a6:88"
+      installDisk: disk.serial == "G835281077"

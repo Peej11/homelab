@@ -3,63 +3,90 @@ version: '3'
 
 tasks:
 
-  generate-config:
-    desc: Generate Talos configuration
+  render:
+    desc: Render Talos machine configs to talos/render (contains plaintext secrets) [NODE=optional]
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper genconfig
+    cmd: topf render --output {{.TALOS_DIR}}/render {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}}
     preconditions:
-      - test -f {{.TALOS_DIR}}/talconfig.yaml
-      - test -f {{.ROOT_DIR}}/.sops.yaml
+      - test -f {{.TALOS_DIR}}/topf.yaml
       - test -f {{.SOPS_AGE_KEY_FILE}}
-      - which talhelper
+      - which topf sops
 
-  apply-node:
-    desc: Apply Talos config to a node [IP=required]
+  diff:
+    desc: Show config changes topf would apply [NODE=optional]
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper gencommand apply --node {{.IP}} --extra-flags '--mode={{.MODE}}' | bash
+    cmd: topf apply --dry-run {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}} || [ $? -eq 2 ]
+    preconditions:
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which topf sops
+
+  verify:
+    desc: Show whether each node's saved config matches its active config and topf.yaml [NODE=optional]
+    dir: '{{.TALOS_DIR}}'
+    silent: true
+    cmd: |
+      for host in $(yq -r '.nodes[] | select("{{.NODE}}" == "" or .host == "{{.NODE}}") | .host + "=" + .ip' topf.yaml); do
+        name="${host%%=*}"; ip="${host##*=}"
+        saved=$(talosctl -n "$ip" get machineconfig persistent -o yaml 2>/dev/null || true)
+        active=$(talosctl -n "$ip" get machineconfig v1alpha1 -o yaml 2>/dev/null || true)
+        if [ -z "$saved" ]; then persisted=n/a
+        elif [ "$(printf '%s' "$saved" | yq -r '.spec' | shasum)" = "$(printf '%s' "$active" | yq -r '.spec' | shasum)" ]; then persisted=yes
+        else persisted=NO; fi
+        topf apply --dry-run --nodes-filter "^${name}\$" >/dev/null 2>&1 && current=yes || current=NO
+        printf '%-15s saved==active=%-4s matches-topf=%-4s saved-at=%s\n' "$name" "$persisted" "$current" "$(printf '%s' "$saved" | yq -r '.metadata.updated // "-"' 2>/dev/null || echo -)"
+      done
+    preconditions:
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.TALOSCONFIG}}
+      - which topf talosctl yq shasum
+
+  apply:
+    desc: Apply Talos config, one node at a time with confirmation [NODE=optional] [MODE=auto|no-reboot|staged|try]
+    dir: '{{.TALOS_DIR}}'
+    cmd: topf apply --mode={{.MODE}} {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}}
     vars:
       MODE: '{{.MODE | default "auto"}}'
-    requires:
-      vars: [IP]
     preconditions:
-      - talosctl --nodes {{.IP}} get machineconfig
-      - talosctl config info
-      - test -f {{.TALOSCONFIG}}
-      - which talhelper talosctl yq
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which topf sops
 
   upgrade-node:
-    desc: Upgrade Talos on a single node [IP=required]
+    desc: Upgrade Talos to the topf.yaml version/schematic, normally handled by tuppr [NODE=optional]
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper gencommand upgrade --node {{.IP}} --extra-flags "--image='{{.TALOS_IMAGE}}:{{.TALOS_VERSION}}' --timeout=10m" | bash
-    vars:
-      TALOS_IMAGE:
-        sh: yq '.nodes[] | select(.ipAddress == "{{.IP}}") | .talosImageURL' {{.TALOS_DIR}}/talconfig.yaml
-      TALOS_VERSION:
-        sh: yq '.talosVersion' {{.TALOS_DIR}}/talenv.yaml
-    requires:
-      vars: [IP]
+    cmd: topf upgrade {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}}
     preconditions:
-      - talosctl --nodes {{.IP}} get machineconfig
-      - talosctl config info
-      - test -f {{.TALOSCONFIG}}
-      - which kubectl talhelper talosctl yq
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which topf sops
 
   upgrade-k8s:
-    desc: Upgrade Kubernetes
-    dir: '{{.TALOS_DIR}}'
-    cmd: talhelper gencommand upgrade-k8s --extra-flags "--to '{{.KUBERNETES_VERSION}}'" | bash
+    desc: Upgrade Kubernetes to the topf.yaml version, normally handled by tuppr
+    cmd: talosctl --nodes {{.CONTROLLER}} upgrade-k8s --to {{.KUBERNETES_VERSION}}
     vars:
       KUBERNETES_VERSION:
-        sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/talenv.yaml
+        sh: yq '.kubernetesVersion' {{.TALOS_DIR}}/topf.yaml
+      CONTROLLER:
+        sh: yq '[.nodes[] | select(.role == "control-plane")][0].ip' {{.TALOS_DIR}}/topf.yaml
     preconditions:
       - talosctl config info
       - test -f {{.TALOSCONFIG}}
-      - which talhelper talosctl yq
+      - which talosctl yq
+
+  talosconfig:
+    desc: Generate an admin talosconfig from the cluster secrets
+    dir: '{{.TALOS_DIR}}'
+    cmd: topf talosconfig > {{.TALOSCONFIG}}
+    preconditions:
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.SOPS_AGE_KEY_FILE}}
+      - which topf sops
 
   reset:
     desc: Resets nodes back to maintenance mode
     dir: '{{.TALOS_DIR}}'
     prompt: This will destroy your cluster and reset the nodes back to maintenance mode... continue?
-    cmd: talhelper gencommand reset --extra-flags="--reboot {{- if eq .CLI_FORCE false }} --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL{{ end }} --graceful=false --wait=false" | bash
+    cmd: topf reset --graceful=false --reboot {{- if eq .CLI_FORCE false }} --system-labels-to-wipe STATE,EPHEMERAL{{ end }}
     preconditions:
-      - which talhelper
+      - which topf sops

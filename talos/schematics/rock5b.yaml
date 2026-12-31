@@ -1,0 +1,5 @@
+---
+overlay:
+  image: siderolabs/sbc-rockchip
+  name: rock5b
+customization: {}

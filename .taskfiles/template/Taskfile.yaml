@@ -114,10 +114,10 @@ tasks:
   validate-talos-config:
     internal: true
     dir: '{{.TALOS_DIR}}'
-    cmd: talhelper validate talconfig {{.TALOS_DIR}}/talconfig.yaml
+    cmd: topf render --output {{.TALOS_DIR}}/render
     preconditions:
-      - test -f {{.TALOS_DIR}}/talconfig.yaml
-      - which talhelper
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - which topf
 
   debug:
     desc: Gather common resources in your cluster
