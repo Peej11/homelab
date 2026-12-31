@@ -23,7 +23,7 @@ metadata:
   namespace: llmkube
 spec:
   gpu: 1
-  default: qwen4-35b-a3b
+  default: qwen4-35b-a3b-radiance
   swapPolicy: reclaim
   reclaimAfter: 15m
   swapBudget: 30m
