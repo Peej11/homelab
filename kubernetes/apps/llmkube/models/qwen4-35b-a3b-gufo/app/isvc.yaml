@@ -19,13 +19,13 @@ spec:
   args:
     - gufo
     - serve
+    - llm
     - --host
     - 0.0.0.0
     - --port
     - "8080"
     - --served-model-name
     - qwen4-35b-a3b-gufo
-    - llm
     - --model
     - $(LLMKUBE_MODEL_PATH)
     - --mmproj
