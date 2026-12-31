@@ -21,6 +21,26 @@ tasks:
       - test -f {{.SOPS_AGE_KEY_FILE}}
       - which topf sops
 
+  verify:
+    desc: Show whether each node's saved config matches its active config and topf.yaml [NODE=optional]
+    dir: '{{.TALOS_DIR}}'
+    silent: true
+    cmd: |
+      for host in $(yq -r '.nodes[] | select("{{.NODE}}" == "" or .host == "{{.NODE}}") | .host + "=" + .ip' topf.yaml); do
+        name="${host%%=*}"; ip="${host##*=}"
+        saved=$(talosctl -n "$ip" get machineconfig persistent -o yaml 2>/dev/null || true)
+        active=$(talosctl -n "$ip" get machineconfig v1alpha1 -o yaml 2>/dev/null || true)
+        if [ -z "$saved" ]; then persisted=n/a
+        elif [ "$(printf '%s' "$saved" | yq -r '.spec' | shasum)" = "$(printf '%s' "$active" | yq -r '.spec' | shasum)" ]; then persisted=yes
+        else persisted=NO; fi
+        topf apply --dry-run --nodes-filter "^${name}\$" >/dev/null 2>&1 && current=yes || current=NO
+        printf '%-15s saved==active=%-4s matches-topf=%-4s saved-at=%s\n' "$name" "$persisted" "$current" "$(printf '%s' "$saved" | yq -r '.metadata.updated // "-"' 2>/dev/null || echo -)"
+      done
+    preconditions:
+      - test -f {{.TALOS_DIR}}/topf.yaml
+      - test -f {{.TALOSCONFIG}}
+      - which topf talosctl yq shasum
+
   apply:
     desc: Apply Talos config, one node at a time with confirmation [NODE=optional] [MODE=auto|no-reboot|staged|try]
     dir: '{{.TALOS_DIR}}'
