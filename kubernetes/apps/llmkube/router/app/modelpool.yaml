@@ -32,6 +32,8 @@ spec:
         name: qwen4-35b-a3b
     - inferenceServiceRef:
         name: qwen4-35b-a3b-uncensored
+    - inferenceServiceRef:
+        name: qwen4-35b-a3b-radiance
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: ModelPool
@@ -49,5 +51,3 @@ spec:
         name: inkling-2-mini
     - inferenceServiceRef:
         name: nemochonk-nano-95b-a7b
-    - inferenceServiceRef:
-        name: qwen4-35b-a3b-radiance
