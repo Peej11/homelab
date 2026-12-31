@@ -1,16 +1,9 @@
 ---
-cluster:
-  allowSchedulingOnControlPlanes: true
-  coreDNS:
-    disabled: true
-  etcd:
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-    advertisedSubnets:
-      - 10.211.50.0/27
----
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
+certExtraSANs:
+  - 127.0.0.1
+  - 10.211.50.3
 extraArgs:
   enable-aggregator-routing: "true"
 ---
@@ -29,6 +22,10 @@ kind: KubeProxyConfig
 enabled: false
 ---
 apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false
+---
+apiVersion: v1alpha1
 kind: KubeAdmissionControlConfig
 name: PodSecurity
-$$patch: delete
+$patch: delete
