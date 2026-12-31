@@ -15,7 +15,7 @@ tasks:
   diff:
     desc: Show config changes topf would apply [NODE=optional]
     dir: '{{.TALOS_DIR}}'
-    cmd: topf apply --dry-run {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}}
+    cmd: topf apply --dry-run {{if .NODE}}--nodes-filter '^{{.NODE}}$'{{end}} || [ $? -eq 2 ]
     preconditions:
       - test -f {{.TALOS_DIR}}/topf.yaml
       - test -f {{.SOPS_AGE_KEY_FILE}}
