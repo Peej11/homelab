@@ -7,3 +7,12 @@ features:
   tx-tcp6-segmentation: false
   tx-generic-segmentation: false
   rx-gro: false
+---
+apiVersion: v1alpha1
+kind: EthernetConfig
+name: enp97s0
+features:
+  tx-tcp-segmentation: false
+  tx-tcp6-segmentation: false
+  tx-generic-segmentation: false
+  rx-gro: false
