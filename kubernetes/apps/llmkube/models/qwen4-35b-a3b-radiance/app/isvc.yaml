@@ -36,6 +36,6 @@ spec:
         kv-cache-dtype: i8
       models:
         qwen4-35b-a3b-radiance:
-          num-speculative-tokens: 3
+          num-speculative-tokens: 7
           draft-window: adaptive
-          checkpoint-slots: 32
+          checkpoint-slots: 128
