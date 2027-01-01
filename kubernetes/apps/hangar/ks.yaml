@@ -153,3 +153,35 @@ spec:
   targetNamespace: hangar
   timeout: 30m
   wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app hangar-report
+  namespace: hangar
+  labels:
+    app.kubernetes.io/name: *app
+    app.kubernetes.io/part-of: &namespace hangar
+spec:
+  dependsOn:
+    - name: hangar-app
+      namespace: hangar
+    - name: llmkube-operator
+      namespace: llmkube
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  interval: 4h
+  path: ./kubernetes/apps/hangar/report
+  prune: true
+  retryInterval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  timeout: 10m
+  wait: true

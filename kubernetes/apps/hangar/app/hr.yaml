@@ -70,6 +70,12 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: network
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: llmkube
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: hangar-report
       egress:
         - ports:
             - protocol: UDP

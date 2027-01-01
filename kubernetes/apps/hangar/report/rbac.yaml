@@ -1,0 +1,28 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hangar-report
+  namespace: llmkube
+rules:
+  - apiGroups:
+      - inference.llmkube.dev
+    resources:
+      - models
+    verbs:
+      - get
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hangar-report
+  namespace: llmkube
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hangar-report
+subjects:
+  - kind: ServiceAccount
+    name: hangar-report
+    namespace: hangar
