@@ -86,15 +86,12 @@ spec:
             sectionName: https
     persistence:
       config:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteMany
-        size: 100Gi
-        storageClass: rook-cephfs
-        retain: true
+        existingClaim: plex-config-rbd
         globalMounts:
           - path: /config
       transcode:
         type: persistentVolumeClaim
+        forceRename: plex-transcode
         accessMode: ReadWriteOnce
         size: 50Gi
         storageClass: rook-cephfs
