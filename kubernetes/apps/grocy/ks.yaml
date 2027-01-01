@@ -3,7 +3,7 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: &app grocy
-  namespace: flux-system
+  namespace: grocy
   labels:
     app.kubernetes.io/name: *app
     app.kubernetes.io/part-of: &namespace grocy
@@ -64,6 +64,9 @@ spec:
       VOLSYNC_UID: "911"
       VOLSYNC_GID: "911"
       VOLSYNC_CAPACITY: 2Gi
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
