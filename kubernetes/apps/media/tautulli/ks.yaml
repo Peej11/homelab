@@ -64,6 +64,9 @@ spec:
       VOLSYNC_UID: "1000"
       VOLSYNC_GID: "1000"
       VOLSYNC_CAPACITY: 5Gi
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
