@@ -36,7 +36,7 @@ spec:
       enabled: true
       mode: shared
       size: 500Gi
-      storageClass: rook-cephfs-cryo
+      storageClass: rook-cephfs
       accessMode: ReadWriteMany
       mountPath: /models
     metrics:
