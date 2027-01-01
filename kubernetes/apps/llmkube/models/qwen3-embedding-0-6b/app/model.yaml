@@ -5,7 +5,7 @@ metadata:
   name: qwen3-embedding-0-6b
   namespace: llmkube
 spec:
-  source: hf://Qwen/Qwen3-Embedding-0.6B-GGUF
+  source: hf://Qwen/Qwen3-Embedding-0.6B-GGUF@d20cf9c16f82914a21dbd9c645f56895fb1d7750
   sourceSecretRef:
     name: hangar-token
   files:

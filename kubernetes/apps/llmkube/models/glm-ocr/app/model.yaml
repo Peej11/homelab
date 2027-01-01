@@ -5,7 +5,7 @@ metadata:
   name: glm-ocr
   namespace: llmkube
 spec:
-  source: hf://ProtonKicker/glm-ocr-gguf-quantizations
+  source: hf://ProtonKicker/glm-ocr-gguf-quantizations@c7a3f559d308b1919745010d2a1cb6b1286564d5
   sourceSecretRef:
     name: hangar-token
   files:

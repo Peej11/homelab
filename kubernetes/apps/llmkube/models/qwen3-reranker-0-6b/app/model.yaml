@@ -5,7 +5,7 @@ metadata:
   name: qwen3-reranker-0-6b
   namespace: llmkube
 spec:
-  source: hf://ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF
+  source: hf://ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF@ff8a9aaee9ddbcdf483ec1b17bc62e864bcb8b04
   sourceSecretRef:
     name: hangar-token
   files:

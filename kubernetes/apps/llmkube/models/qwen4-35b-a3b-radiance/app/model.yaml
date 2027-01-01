@@ -5,7 +5,7 @@ metadata:
   name: qwen4-35b-a3b-radiance
   namespace: llmkube
 spec:
-  source: hf://rkcth/Qwen4-35B-A3B-Radiance-IQ4R-v4
+  source: hf://rkcth/Qwen4-35B-A3B-Radiance-IQ4R-v4@06609aefa644dce1b3dfeb87b3e08f3f7c23bf4b
   sourceSecretRef:
     name: hangar-token
   files:

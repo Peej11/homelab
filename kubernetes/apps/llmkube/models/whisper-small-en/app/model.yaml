@@ -5,7 +5,7 @@ metadata:
   name: whisper-small-en
   namespace: llmkube
 spec:
-  source: hf://ggerganov/whisper.cpp@5359861c739e955e79d9a303bcbc70fb988958b1
+  source: hf://ggerganov/whisper.cpp@0b364b566045a405be7225ee1e415a073e04da77
   sourceSecretRef:
     name: hangar-token
   files:

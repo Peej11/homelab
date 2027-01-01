@@ -5,7 +5,7 @@ metadata:
   name: nemochonk-nano-95b-a7b
   namespace: llmkube
 spec:
-  source: hf://unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF
+  source: hf://unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF@09fb615f7b6b3872fb83ca655dc21619f380cbf7
   sourceSecretRef:
     name: hangar-token
   files:

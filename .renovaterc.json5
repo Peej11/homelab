@@ -441,8 +441,30 @@
         'renovate/talos',
       ],
     },
+    {
+      description: 'LLM models from Hugging Face',
+      matchDatasources: [
+        'custom.huggingface',
+      ],
+      automerge: false,
+      semanticCommitScope: 'llmkube',
+      commitMessageTopic: 'model {{depName}}',
+      addLabels: [
+        'renovate/model',
+      ],
+      prBodyNotes: [
+        '[Model card](https://huggingface.co/{{{packageName}}}) | [Recent commits](https://huggingface.co/{{{packageName}}}/commits/main) | [Newest weight change](https://huggingface.co/{{{packageName}}}/commit/{{{newDigest}}}) | [Current pin](https://huggingface.co/{{{packageName}}}/tree/{{{currentDigest}}})',
+      ],
+    },
   ],
   customDatasources: {
+    huggingface: {
+      defaultRegistryUrlTemplate: 'https://huggingface.co/api/models/{{{packageName}}}/tree/main?recursive=true&expand=true&limit=100',
+      format: 'json',
+      transformTemplates: [
+        '($newest := ($[$exists(lfs) and $contains(path, /{{{currentValue}}}|mmproj|(^|\\/)(mtp|dflash|dspark)/i)].lastCommit^(>date))[0]; {"releases": [$newest.{"version": "{{{currentValue}}}", "digest": id, "releaseTimestamp": date}]})',
+      ],
+    },
     'talos-factory': {
       defaultRegistryUrlTemplate: 'https://factory.talos.dev/versions',
       format: 'json',
@@ -487,6 +509,17 @@
         'https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>v[^/]+)/',
       ],
       datasourceTemplate: 'github-releases',
+    },
+    {
+      customType: 'regex',
+      description: 'Process Hugging Face models pinned by commit in LLMKube Models',
+      managerFilePatterns: [
+        '/(^|/)kubernetes/apps/llmkube/models/.+/model\\.ya?ml$/',
+      ],
+      matchStrings: [
+        'source: hf://(?<depName>[^@\\s]+)@(?<currentDigest>[a-f0-9]{40})\\s[\\s\\S]*?\\n  quantization: (?<currentValue>\\S+)',
+      ],
+      datasourceTemplate: 'custom.huggingface',
     },
   ],
 }

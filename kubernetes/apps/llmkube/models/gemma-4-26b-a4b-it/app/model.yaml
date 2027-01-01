@@ -5,7 +5,7 @@ metadata:
   name: gemma-4-26b-a4b-it
   namespace: llmkube
 spec:
-  source: hf://unsloth/gemma-4-26B-A4B-it-GGUF
+  source: hf://unsloth/gemma-4-26B-A4B-it-GGUF@c099eb48e663fd284577b04978a94ffccb261841
   sourceSecretRef:
     name: hangar-token
   files:
