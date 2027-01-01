@@ -50,3 +50,6 @@ spec:
     - kind: Kustomization
       name: 'dndwiki-db'
       namespace: dndwiki
+    - kind: Kustomization
+      name: 'dndwiki-pgdump'
+      namespace: dndwiki

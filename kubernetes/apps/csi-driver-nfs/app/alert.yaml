@@ -22,3 +22,6 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: csi-driver-nfs
+    - kind: Kustomization
+      name: 'csi-driver-nfs'
+      namespace: flux-system

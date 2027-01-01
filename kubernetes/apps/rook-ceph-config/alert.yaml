@@ -1,0 +1,18 @@
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: rook-ceph-config-alert
+  namespace: flux-system
+spec:
+  eventMetadata:
+    summary: "Rook-Ceph Config"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'rook-ceph-config'
+      namespace: flux-system

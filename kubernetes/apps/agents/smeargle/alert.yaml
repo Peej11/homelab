@@ -24,5 +24,5 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'smeargle-app'
+      name: '*'
       namespace: agent-smeargle

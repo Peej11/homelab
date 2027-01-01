@@ -29,6 +29,9 @@ spec:
     - kind: HelmRelease
       name: 'handbrake'
       namespace: media
+    - kind: Kustomization
+      name: 'handbrake-volsync'
+      namespace: media
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
@@ -88,4 +91,31 @@ spec:
       namespace: media
     - kind: HelmRelease
       name: 'tautulli'
+      namespace: media
+    - kind: Kustomization
+      name: 'tautulli-volsync'
+      namespace: media
+---
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: media-kometa-alert
+  namespace: media
+spec:
+  eventMetadata:
+    summary: "Kometa"
+  providerRef:
+    name: discord
+  eventSeverity: info
+  exclusionList:
+    - "Dependencies do not meet ready condition"
+  eventSources:
+    - kind: Kustomization
+      name: 'media-kometa'
+      namespace: media
+    - kind: HelmRelease
+      name: 'kometa'
+      namespace: media
+    - kind: Kustomization
+      name: 'kometa-volsync'
       namespace: media

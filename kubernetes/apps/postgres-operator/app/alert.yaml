@@ -22,3 +22,9 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: cnpg-operator
+    - kind: Kustomization
+      name: 'cnpg-operator'
+      namespace: flux-system
+    - kind: Kustomization
+      name: 'cnpg-image-catalog'
+      namespace: cnpg-operator

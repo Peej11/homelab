@@ -7,3 +7,4 @@ resources:
   - ./app/ks.yaml
   - ./mjolnir-backup/ks.yaml
   - ./backblaze-backup/ks.yaml
+  - ./alert.yaml

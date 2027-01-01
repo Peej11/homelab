@@ -22,3 +22,9 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: rook-ceph
+    - kind: Kustomization
+      name: 'rook-ceph'
+      namespace: flux-system
+    - kind: Kustomization
+      name: 'rook-ceph-csi-driver'
+      namespace: flux-system

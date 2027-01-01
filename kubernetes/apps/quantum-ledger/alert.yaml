@@ -24,7 +24,7 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'quantum-org-server'
+      name: '*'
       namespace: quantum-ledger
     - kind: HelmRelease
       name: 'quantum-org-server'

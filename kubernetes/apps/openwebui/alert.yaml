@@ -26,6 +26,12 @@ spec:
     - kind: Kustomization
       name: 'openwebui-app'
       namespace: openwebui
+    - kind: Kustomization
+      name: 'openwebui-data-volsync'
+      namespace: openwebui
+    - kind: Kustomization
+      name: 'openwebui-tika'
+      namespace: openwebui
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
@@ -43,4 +49,7 @@ spec:
   eventSources:
     - kind: Kustomization
       name: 'openwebui-db'
+      namespace: openwebui
+    - kind: Kustomization
+      name: 'openwebui-pgdump'
       namespace: openwebui

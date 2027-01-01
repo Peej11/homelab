@@ -19,3 +19,6 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: reflector
+    - kind: Kustomization
+      name: 'reflector'
+      namespace: flux-system

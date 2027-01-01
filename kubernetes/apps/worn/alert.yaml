@@ -44,3 +44,6 @@ spec:
     - kind: Kustomization
       name: 'worn-db'
       namespace: worn
+    - kind: Kustomization
+      name: 'worn-pgdump'
+      namespace: worn

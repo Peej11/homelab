@@ -26,3 +26,6 @@ spec:
     - kind: OCIRepository
       name: 'app-template'
       namespace: app-template
+    - kind: Kustomization
+      name: 'app-template'
+      namespace: flux-system

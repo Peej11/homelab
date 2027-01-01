@@ -16,7 +16,7 @@ metadata:
   namespace: toolhive-system
 spec:
   eventMetadata:
-    summary: "ToolHive Operator"
+    summary: "ToolHive"
   providerRef:
     name: discord
   eventSeverity: info
@@ -24,13 +24,7 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'toolhive-crds'
-      namespace: toolhive-system
-    - kind: Kustomization
-      name: 'toolhive-operator'
-      namespace: toolhive-system
-    - kind: Kustomization
-      name: 'toolhive-doc'
+      name: '*'
       namespace: toolhive-system
     - kind: HelmRelease
       name: 'toolhive-operator-crds'

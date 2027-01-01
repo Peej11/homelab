@@ -22,3 +22,6 @@ spec:
     - kind: HelmRelease
       name: '*'
       namespace: csi-driver-smb
+    - kind: Kustomization
+      name: 'csi-driver-smb'
+      namespace: flux-system

@@ -47,3 +47,6 @@ spec:
     - kind: Kustomization
       name: 'linkding-db'
       namespace: linkding
+    - kind: Kustomization
+      name: 'linkding-pgdump'
+      namespace: linkding

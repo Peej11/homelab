@@ -24,5 +24,5 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'munchlax-app'
+      name: '*'
       namespace: agent-munchlax

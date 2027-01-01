@@ -26,6 +26,9 @@ spec:
     - kind: Kustomization
       name: 'mealie-app'
       namespace: mealie
+    - kind: Kustomization
+      name: 'mealie-volsync'
+      namespace: mealie
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
@@ -43,4 +46,7 @@ spec:
   eventSources:
     - kind: Kustomization
       name: 'mealie-db'
+      namespace: mealie
+    - kind: Kustomization
+      name: 'mealie-pgdump'
       namespace: mealie

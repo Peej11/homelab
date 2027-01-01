@@ -24,5 +24,8 @@ spec:
     - "Dependencies do not meet ready condition"
   eventSources:
     - kind: Kustomization
-      name: 'ultrafeeder-app'
+      name: '*'
+      namespace: adsb
+    - kind: HelmRelease
+      name: 'ultrafeeder'
       namespace: adsb
