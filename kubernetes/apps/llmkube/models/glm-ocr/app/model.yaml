@@ -7,13 +7,14 @@ metadata:
 spec:
   source: hf://ProtonKicker/glm-ocr-gguf-quantizations
   sourceSecretRef:
-    name: hf-token
+    name: hangar-token
   files:
     - GLM-OCR.Q4_K_M.nomtp.gguf
   mmproj: GLM-OCR.q8_0-mmproj.gguf
   format: gguf
   quantization: Q4_K_M
   refreshPolicy: IfNotPresent
+  reclaimPolicy: Delete
   hardware:
     accelerator: vulkan
     gpu:

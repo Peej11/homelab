@@ -48,15 +48,16 @@ spec:
         - protocol: TCP
           port: 8080
     - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 10.0.0.0/8
-              - 172.16.0.0/12
-              - 192.168.0.0/16
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: hangar
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: hangar
+              app.kubernetes.io/component: web
       ports:
         - protocol: TCP
-          port: 443
+          port: 8080
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

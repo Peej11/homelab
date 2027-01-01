@@ -7,7 +7,7 @@ metadata:
 spec:
   source: hf://unsloth/Inkling-2-Mini-GGUF
   sourceSecretRef:
-    name: hf-token
+    name: hangar-token
   files:
     - Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file
   fileDestinations:
@@ -16,6 +16,7 @@ spec:
   format: gguf
   quantization: UD-Q4_K_XL
   refreshPolicy: IfNotPresent
+  reclaimPolicy: Delete
   hardware:
     accelerator: vulkan
     gpu:

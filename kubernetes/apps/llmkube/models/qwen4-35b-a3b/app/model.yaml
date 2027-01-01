@@ -7,7 +7,7 @@ metadata:
 spec:
   source: hf://unsloth/Qwen4-35B-A3B-GGUF@e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda
   sourceSecretRef:
-    name: hf-token
+    name: hangar-token
   files:
     - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
     - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
@@ -16,6 +16,7 @@ spec:
   format: gguf
   quantization: UD-Q4_K_XL
   refreshPolicy: IfNotPresent
+  reclaimPolicy: Delete
   hardware:
     accelerator: vulkan
     gpu:

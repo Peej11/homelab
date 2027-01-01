@@ -7,12 +7,13 @@ metadata:
 spec:
   source: hf://rkcth/Qwen4-35B-A3B-Radiance-IQ4R-v4
   sourceSecretRef:
-    name: hf-token
+    name: hangar-token
   files:
     - qwen4-35b-a3b-iq4r-v4-df2.rad
   format: custom
   quantization: IQ4R
   refreshPolicy: IfNotPresent
+  reclaimPolicy: Delete
   hardware:
     accelerator: rocm
     gpu:

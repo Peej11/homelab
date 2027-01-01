@@ -7,13 +7,14 @@ metadata:
 spec:
   source: hf://AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF
   sourceSecretRef:
-    name: hf-token
+    name: hangar-token
   files:
     - Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf
   mmproj: mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf
   format: gguf
   quantization: Q4_K_M
   refreshPolicy: IfNotPresent
+  reclaimPolicy: Delete
   hardware:
     accelerator: cuda
     gpu:
