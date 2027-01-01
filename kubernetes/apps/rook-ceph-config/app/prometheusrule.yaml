@@ -1,0 +1,70 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ceph-capacity
+  namespace: rook-ceph
+spec:
+  groups:
+    - name: ceph-capacity
+      rules:
+        - alert: CephOSDFillingUp
+          expr: |
+            max by (ceph_daemon) (
+              ceph_osd_stat_bytes_used / ceph_osd_stat_bytes
+            ) > 0.8
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Ceph {{ $labels.ceph_daemon }} is over 80% full
+            description: "{{ $labels.ceph_daemon }} is {{ $value | humanizePercentage }} full. Ceph warns at 85%, stops backfill at 90% and blocks writes at 95%."
+        - alert: CephOSDNearlyFull
+          expr: |
+            max by (ceph_daemon) (
+              ceph_osd_stat_bytes_used / ceph_osd_stat_bytes
+            ) > 0.88
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Ceph {{ $labels.ceph_daemon }} is over 88% full
+            description: "{{ $labels.ceph_daemon }} is {{ $value | humanizePercentage }} full. Ceph stops backfill at 90% and blocks writes at 95%. Free space or add capacity now."
+        - alert: CephNVMeOvercommitted
+          expr: |
+            sum(
+              kube_persistentvolumeclaim_resource_requests_storage_bytes
+                * on (namespace, persistentvolumeclaim) group_left ()
+              kube_persistentvolumeclaim_info{storageclass=~"rook-cephfs|rook-cephbp"}
+            )
+            /
+            (
+              sum(ceph_pool_stored * on (pool_id) group_left () ceph_pool_metadata{name=~"cephfs-tank|cephbp-tank"})
+                +
+              max(ceph_pool_max_avail * on (pool_id) group_left () ceph_pool_metadata{name=~"cephfs-tank|cephbp-tank"})
+            ) > 1.2
+          for: 6h
+          labels:
+            severity: warning
+          annotations:
+            summary: NVMe PVCs are overcommitted
+            description: PVC requests on the NVMe pools add up to {{ $value | humanizePercentage }} of usable capacity.
+        - alert: CephCryoOvercommitted
+          expr: |
+            sum(
+              kube_persistentvolumeclaim_resource_requests_storage_bytes
+                * on (namespace, persistentvolumeclaim) group_left ()
+              kube_persistentvolumeclaim_info{storageclass="rook-cephfs-cryo"}
+            )
+            /
+            (
+              sum(ceph_pool_stored * on (pool_id) group_left () ceph_pool_metadata{name="cephfs-cryo"})
+                +
+              max(ceph_pool_max_avail * on (pool_id) group_left () ceph_pool_metadata{name="cephfs-cryo"})
+            ) > 1.2
+          for: 6h
+          labels:
+            severity: warning
+          annotations:
+            summary: Cryo PVCs are overcommitted
+            description: PVC requests on the cryo pool add up to {{ $value | humanizePercentage }} of usable capacity.
