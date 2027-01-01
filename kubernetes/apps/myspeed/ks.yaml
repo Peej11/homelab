@@ -65,6 +65,9 @@ spec:
       VOLSYNC_GID: "0"
       VOLSYNC_NONROOT: "false"
       VOLSYNC_CAPACITY: 1Gi
+      VOLSYNC_ACCESSMODE: ReadWriteOnce
+      VOLSYNC_STORAGECLASS: rook-cephbp
+      VOLSYNC_SNAPSHOTCLASS: rook-ceph-rbd-snapclass
     substituteFrom:
       - name: volsync-secrets
         kind: Secret
