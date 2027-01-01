@@ -2,12 +2,12 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: qwen4-35b-a3b-gufo
+  name: qwen4-35b-a3b
   namespace: llmkube
 spec:
   selector:
     matchLabels:
-      inference.llmkube.dev/service: qwen4-35b-a3b-gufo
+      inference.llmkube.dev/service: qwen4-35b-a3b
   podMetricsEndpoints:
     - port: http
       path: /metrics

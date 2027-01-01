@@ -55,10 +55,6 @@ spec:
       tier: local
       inferenceServiceRef:
         name: qwen4-35b-a3b-radiance
-    - name: qwen4-35b-a3b-gufo
-      tier: local
-      inferenceServiceRef:
-        name: qwen4-35b-a3b-gufo
   endpoint:
     type: ClusterIP
     port: 8080

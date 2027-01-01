@@ -14,7 +14,6 @@ resources:
   - ./models/qwen4-35b-a3b/ks.yaml
   - ./models/qwen4-35b-a3b-uncensored/ks.yaml
   - ./models/qwen4-35b-a3b-radiance/ks.yaml
-  - ./models/qwen4-35b-a3b-gufo/ks.yaml
   - ./models/qwen3-embedding-0-6b/ks.yaml
   - ./models/qwen3-reranker-0-6b/ks.yaml
   - ./models/whisper-small-en/ks.yaml

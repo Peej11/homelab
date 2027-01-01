@@ -4,43 +4,89 @@ kind: InferenceService
 metadata:
   name: qwen4-35b-a3b
   namespace: llmkube
+  annotations:
+    inference.llmkube.dev/idle-metric: llamacpp:requests_processing
 spec:
   modelRef: qwen4-35b-a3b
   revisionHistoryLimit: 3
   startupTimeout: 90m
-  runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-v1.1.1@sha256:ad33cc91a3d9b43b2dcc15beeab85801dfcba30520bd4666133aad5bc0f1cea3
-  mode: chat
-  modelCache:
-    prefetch: true
+  containerPort: 8080
+  runtime: generic
+  image: ghcr.io/gufo-org/toolboxes/gufo-runtime:0.46.0@sha256:2f943a0adcc5ecc08e64abf3f28ad9ef24f228be6636cf2e62ddc20f4d4ff75c
+  stageModel: true
   podLabels:
     llmkube-model: "true"
-  contextSize: 262144
-  parallelSlots: 2
-  flashAttention: true
-  jinja: true
-  cacheTypeK: f16
-  cacheTypeV: f16
-  batchSize: 2048
-  uBatchSize: 2048
-  speculativeDecoding:
-    type: draft-mtp
-    nDraftMax: 4
-    pMin: 0.5
-  extraArgs:
-    - --alias
+  args:
+    - gufo
+    - serve
+    - llm
+    - --host
+    - 0.0.0.0
+    - --port
+    - "8080"
+    - --served-model-name
     - qwen4-35b-a3b
-    - --load-mode
-    - none
-    - --lazy-mode
-    - "off"
-    - --kv-unified
-    - --cache-ram
-    - "16384"
+    - --model
+    - $(LLMKUBE_MODEL_PATH)
+    - --mmproj
+    - $(LLMKUBE_MODEL_DIR)/mmproj-BF16.gguf
+    - --speculative
+    - dflash2
+    - --dflash-model
+    - $(LLMKUBE_MODEL_DIR)/MTP/dflash-Qwen4-35B-A3B-Q4_K_M.gguf
+    - --sessions
+    - "2"
+    - --context
+    - "262144"
+    - --cache-ram-bytes
+    - "8589934592"
+  probeOverrides:
+    startup:
+      httpGet:
+        path: /ready
+        port: 8080
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 540
+    liveness:
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      httpGet:
+        path: /ready
+        port: 8080
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  extraVolumes:
+    - name: tmp
+      emptyDir: {}
+    - name: home
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: home
+      mountPath: /home/gufo
+  nodeSelector:
+    kubernetes.io/hostname: wanda
   resources:
     cpu: "4"
+    memory: 52Gi
     gpu: 1
-    memory: 48Gi
   endpoint:
     type: ClusterIP
     port: 8080
