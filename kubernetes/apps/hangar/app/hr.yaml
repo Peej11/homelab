@@ -53,6 +53,10 @@ spec:
           use_path_style: true
           download_mode: proxy
           upload_mode: proxy
+      pull:
+        pull_through:
+          enabled: true
+          min_role: user
     httpRoute:
       enabled: true
       parentRefs:
