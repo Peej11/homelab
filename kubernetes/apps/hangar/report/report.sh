@@ -36,16 +36,19 @@ stale=$(jq -c --argjson ref "$referenced" --arg ignore "$IGNORE_REPOS" '
   | sort_by(-.bytes)' <<<"$repos")
 
 count=$(jq length <<<"$stale")
-echo "$(jq length <<<"$repos") repos in Hangar, $count not referenced by a Model"
+total=$(jq length <<<"$repos")
+total_bytes=$(jq 'map(.present_bytes // .lfs_bytes) | add' <<<"$repos")
+echo "$total repos in Hangar using $total_bytes bytes, $count not referenced by a Model"
 jq -r '.[] | "\(.id)\t\(.bytes)\t\(.created)"' <<<"$stale"
 [[ "$count" -gt 0 ]] || exit 0
 
-payload=$(jq -c '
+payload=$(jq -c --argjson total "$total" --argjson total_bytes "$total_bytes" '
   def gib: . / 1073741824 * 10 | round / 10 | tostring + " GiB";
   {username: "Hangar", embeds: [{
     title: "Hangar: \(length) models not used by LLMKube",
     description: (
-      "Holding \(map(.bytes) | add | gib). Nothing was deleted.\n\n"
+      "Unused: \(map(.bytes) | add | gib)\n"
+      + "All \($total) models in S3: \($total_bytes | gib)\n\n"
       + (.[0:25] | map("- `\(.id)`: \(.bytes | gib), added \(.created)") | join("\n"))
       + (if length > 25 then "\n\nand \(length - 25) more" else "" end))}]}' <<<"$stale")
 
