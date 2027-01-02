@@ -8,6 +8,6 @@ spec:
   interval: 8h
   provider: generic
   ref:
-    tag: 1.4.3
-    digest: sha256:dae88521fd376c47edd5d81cd34a2b67231f6b5a124bb388811b930de41f1e59
+    tag: 1.5.0
+    digest: sha256:9097e02a35bfae0179a46b70664f88b094dfb2856c2006d5a8e49bbd72710b90
   url: oci://ghcr.io/hangar-hub/charts/hangar
